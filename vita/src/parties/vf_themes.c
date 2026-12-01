@@ -19,7 +19,7 @@ static void custom_save(void);
 static void tex_free_later(vita2d_texture *t);
 static void wall_set(const char *ref);
 
-enum { FX_NEIGE, FX_TOMBER, FX_CONFETTIS, FX_VOLER, FX_SOLEIL, FX_POUSSER, FX_FEUX, FX_SAUTER, FX_FLOTTER, FX_TYPES };
+enum { FX_NEIGE, FX_TOMBER, FX_CONFETTIS, FX_VOLER, FX_SOLEIL, FX_POUSSER, FX_FEUX, FX_SAUTER, FX_FLOTTER, FX_TRAINEAU, FX_TYPES };
 #define FX_MAXP 120
 #define FX_IMG 4
 typedef struct {
@@ -29,6 +29,7 @@ typedef struct {
   char img[FX_IMG][40];
   vita2d_texture *tex[FX_IMG];
   unsigned int col[6];
+  float path[4], emit[2], wait[2]; /* traineau : trajet (x0,y0 x1,y1), depart de la trainee (pixels de l'image), attente */
 } ThemeFx;
 
 typedef struct {
@@ -55,6 +56,7 @@ typedef struct {
   char deco[4][40], icon[3][40]; /* deco : carte, menu (haut), bouton Lancer, menu (bas) ; icones : Accueil, Collections, Homebrews */
   int nfx;
   ThemeFx fx[2];
+  float tr_path[4], tr_emit[2], tr_wait[2]; /* cles trajet, trainee, attente (effet traineau) */
 } FileTheme;
 
 #define FT_MAX 24
@@ -118,7 +120,7 @@ static void ft_word(char **p, char *out, int n) { /* mot suivant (separe par esp
   out[k] = 0;
 }
 static void ft_parse_fx(ThemeFx *f, char *v) {
-  static const char *names[FX_TYPES] = {"neige", "tomber", "confettis", "voler", "soleil", "pousser", "feux", "sauter", "flotter"};
+  static const char *names[FX_TYPES] = {"neige", "tomber", "confettis", "voler", "soleil", "pousser", "feux", "sauter", "flotter", "traineau"};
   char w[48];
   memset(f, 0, sizeof(*f));
   ft_word(&v, w, sizeof(w));
@@ -138,6 +140,7 @@ static void ft_parse_fx(ThemeFx *f, char *v) {
     if (w[0] == '#' && f->ncol < 6) f->col[f->ncol++] = ft_color(w);
     else if (w[0] != '#' && f->nimg < FX_IMG) snprintf(f->img[f->nimg++], sizeof(f->img[0]), "%s", w);
   }
+  if (f->type == FX_TRAINEAU) f->count = FX_MAXP; /* particule 0 : le traineau ; les autres : paillettes de sa trainee */
 }
 
 static int ft_read(FileTheme *t, const char *dir, const char *id) {
@@ -224,7 +227,13 @@ static int ft_read(FileTheme *t, const char *dir, const char *id) {
     else if (!strcmp(k, "deco_bouton")) snprintf(t->deco[2], sizeof(t->deco[2]), "%s", v);
     else if (!strcmp(k, "icones"))
       for (int i = 0; i < 3; ++i) ft_word(&v, t->icon[i], sizeof(t->icon[0]));
-    else if (!strcmp(k, "effet") && t->nfx < 2) {
+    else if (!strcmp(k, "trajet"))
+      sscanf(v, "%f,%f %f,%f", &t->tr_path[0], &t->tr_path[1], &t->tr_path[2], &t->tr_path[3]);
+    else if (!strcmp(k, "trainee")) sscanf(v, "%f,%f", &t->tr_emit[0], &t->tr_emit[1]);
+    else if (!strcmp(k, "attente")) {
+      t->tr_wait[0] = (float)atof(v);
+      t->tr_wait[1] = strchr(v, '-') ? (float)atof(strchr(v, '-') + 1) : t->tr_wait[0];
+    } else if (!strcmp(k, "effet") && t->nfx < 2) {
       ft_parse_fx(&t->fx[t->nfx], v);
       if (t->fx[t->nfx].type >= 0) ++t->nfx;
     } else
@@ -232,6 +241,20 @@ static int ft_read(FileTheme *t, const char *dir, const char *id) {
         if (!strcmp(k, ckeys[i])) t->c[i] = ft_color(v);
   }
   if (t->snow[0] && !t->snow_src[0][0]) t->snow[0] = 0; /* sans raccords, pas de neige posee */
+  for (int i = 0; i < t->nfx; ++i) /* traineau : trajet et trainee lus dans leurs propres cles */
+    if (t->fx[i].type == FX_TRAINEAU) {
+      ThemeFx *f = &t->fx[i];
+      memcpy(f->path, t->tr_path, sizeof(f->path));
+      memcpy(f->emit, t->tr_emit, sizeof(f->emit));
+      f->wait[0] = t->tr_wait[0] > 0.0f ? t->tr_wait[0] : 30.0f;
+      f->wait[1] = t->tr_wait[1] >= f->wait[0] ? t->tr_wait[1] : f->wait[0];
+      if (f->path[0] == f->path[2]) { /* sans trajet : traverse l'ecran en montant */
+        f->path[0] = -f->s0;
+        f->path[1] = 300.0f;
+        f->path[2] = SCREEN_W + f->s0;
+        f->path[3] = -100.0f;
+      }
+    }
   if (t->gsize < 0.5f || t->gsize > 3.0f) t->gsize = 1.0f;
   return 1;
 }
@@ -706,6 +729,11 @@ static void fx_spawn(const ThemeFx *f, Particle *p, int first) {
     p->y = 0.0f;
     p->ph = xm_rnd() * 6.28f;
     break;
+  case FX_TRAINEAU: /* traineau : attend (state 0, t jusqu'a life) puis traverse (state 1) ; paillettes : state 7 */
+    p->s = f->s0;
+    p->state = 0;
+    p->life = first ? 3.0f + xm_rnd() * 4.0f : f->wait[0] + xm_rnd() * (f->wait[1] - f->wait[0]);
+    break;
   case FX_POUSSER: /* fleur qui pousse depuis le bas : pousse, reste, se fane, attend */
     p->s = fx_size(f);
     p->x = 170.0f + xm_rnd() * (SCREEN_W - 190.0f);
@@ -722,6 +750,80 @@ static void fx_sprite(vita2d_texture *t, float cx, float cy, float w, float r, u
   if (!t) return;
   float sc = w / vita2d_texture_get_width(t);
   vita2d_draw_texture_tint_scale_rotate(t, cx, cy, sc, sc, r, col);
+}
+
+/* Traineau du pere Noel (theme Noel) : passe sur un trajet fixe (devant la lune du fond), pattes des rennes
+ * animees (images alternees), et seme derriere lui des paillettes dorees qui ralentissent et s'effacent.
+ * ps[0] = le traineau, ps[1..] = les paillettes. */
+static void fx_sleigh(ThemeFx *f, Particle *ps, float fr, float dt) {
+  Particle *s = &ps[0];
+  static const unsigned int gold[3] = {C(255, 226, 140, 255), C(245, 192, 74, 255), C(255, 246, 208, 255)}; /* or clair, or, presque blanc */
+  float sx = 0, sy = 0, r = 0;
+  int fly = 0;
+  s->t += dt;
+  if (s->state == 0 && s->t >= s->life) { /* depart */
+    s->state = 1;
+    s->t = 0.0f;
+  }
+  if (s->state == 1) {
+    float dx = f->path[2] - f->path[0], dy = f->path[3] - f->path[1];
+    float dur = sqrtf(dx * dx + dy * dy) / 115.0f; /* 115 points par seconde */
+    float u = s->t / dur;
+    if (u >= 1.0f) fx_spawn(f, s, 0);
+    else {
+      fly = 1;
+      sx = f->path[0] + dx * u;
+      sy = f->path[1] + dy * u + sinf(s->t * 2.2f) * 4.0f;
+      r = sinf(s->t * 2.2f + 0.6f) * 0.03f;
+    }
+  }
+  vita2d_texture *tex = fly && f->nimg ? f->tex[(int)(s->t / 0.11f) % f->nimg] : NULL;
+  if (tex) { /* nouvelles paillettes a l'arriere du traineau (70 par seconde) */
+    float sc = s->s / vita2d_texture_get_width(tex);
+    float lx = (f->emit[0] - vita2d_texture_get_width(tex) / 2.0f) * sc, ly = (f->emit[1] - vita2d_texture_get_height(tex) / 2.0f) * sc;
+    float ex = sx + lx * cosf(r) - ly * sinf(r), ey = sy + lx * sinf(r) + ly * cosf(r);
+    for (s->rv += dt * 70.0f; s->rv >= 1.0f; s->rv -= 1.0f)
+      for (int i = 1; i < FX_MAXP; ++i)
+        if (ps[i].state != 7) {
+          Particle *p = &ps[i];
+          p->state = 7;
+          p->x = ex + (xm_rnd() - 0.5f) * 6.0f;
+          p->y = ey + (xm_rnd() - 0.5f) * 6.0f;
+          p->v = -10.0f - xm_rnd() * 25.0f; /* vitesse en x (points/s) */
+          p->r = 4.0f + xm_rnd() * 16.0f;   /* vitesse en y */
+          p->t = 0.0f;
+          p->life = 0.9f + xm_rnd() * 0.9f;
+          p->s = 0.8f + xm_rnd() * 1.6f;
+          p->ph = xm_rnd() * 6.28f;
+          p->img = (int)(xm_rnd() * 3) % 3;
+          break;
+        }
+  }
+  vita2d_color_vertex *v = vtx_alloc(FX_MAXP * 2 * 24);
+  if (v) {
+    int k = 0;
+    float slow = powf(0.97f, fr);
+    for (int i = 1; i < FX_MAXP; ++i) {
+      Particle *p = &ps[i];
+      if (p->state != 7) continue;
+      p->t += dt;
+      if (p->t >= p->life) {
+        p->state = 0;
+        continue;
+      }
+      p->x += p->v * dt;
+      p->y += p->r * dt;
+      p->v *= slow;
+      p->r += 6.0f * dt;
+      float q = 1.0f - p->t / p->life, a = q * q * (0.65f + 0.35f * sinf(p->ph + p->t * 18.0f));
+      float rr = p->s * (0.4f + 0.6f * q);
+      unsigned int c = f->ncol ? f->col[p->img % f->ncol] : gold[p->img];
+      k += xm_disc(v + k, p->x, p->y, rr * 2.6f, fade(c, a * 0.25f)); /* halo */
+      k += xm_disc(v + k, p->x, p->y, rr, fade(c, a));
+    }
+    if (k) vita2d_draw_array(SCE_GXM_PRIMITIVE_TRIANGLES, v, k);
+  }
+  if (tex) fx_sprite(tex, sx, sy, s->s, r, C(255, 255, 255, 255));
 }
 
 static void fx_run(ThemeFx *f, Particle *ps, float fr, float dt) {
@@ -759,6 +861,7 @@ static void fx_run(ThemeFx *f, Particle *ps, float fr, float dt) {
     if (k) vita2d_draw_array(SCE_GXM_PRIMITIVE_TRIANGLES, v, k);
     return;
   }
+  if (f->type == FX_TRAINEAU) { fx_sleigh(f, ps, fr, dt); return; }
   if (f->type == FX_FEUX) { /* feux d'artifice : formes dessinees, un seul envoi au GPU */
     vita2d_color_vertex *v = vtx_alloc(n * (36 * 2 + 3) * 24);
     if (!v) return;

@@ -1,3 +1,4 @@
+static const char *adr_relay_id(void);
 /* Area Play - Cache, scan, listes, lancement des jeux. Partie de main.c (incluse par lui, ne pas compiler seule). */
 /* ---- Cache : evite de relire toutes les applications a chaque demarrage ---- */
 
@@ -98,6 +99,7 @@ static void add_app(const CacheRec *r) {
   g->fav = custom_get(key) != NULL;
   snprintf(key, sizeof(key), "hide:%s", r->id);
   g->hidden = custom_get(key) != NULL;
+  if (strcmp(r->id, adr_relay_id()) == 0) g->hidden = 2; /* bulle relais (meme lue du cache) : jamais affichee */
   g->coll = coll_mask_of(r->id);
   { /* aucune image chargee ici : jaquette (fichier) ou icone (icons.bin) arrivent quand le jeu s'affiche */
     char cp[140];
@@ -371,6 +373,7 @@ static int merge_with_bubble(const CacheRec *r) {
   if (title_key(r->title, a, sizeof(a)) < 3) return 0;
   for (int i = 0; i < app_n; ++i) {
     if (all_apps[i].src_path[0] || all_apps[i].kind == KIND_VITA) continue;
+    if (strcmp(all_apps[i].id, adr_relay_id()) == 0) continue; /* la bulle relais garde le titre du jeu choisi dans ABM */
     title_key(cache_recs[i].title, b, sizeof(b));
     if (strcmp(a, b) != 0) continue;
     char key[24];
@@ -384,12 +387,54 @@ static int merge_with_bubble(const CacheRec *r) {
   return 0;
 }
 
-/* ---- Jeux PSP en ISO / CSO, lances par la bulle "RetroFlow Adrenaline Launcher" (facultatif) ----
- * La bulle (ux0:app/RETROLNCR, installee avec RetroFlow) contient data/boot.bin : le module AdrBubbleBooter
- * d'Adrenaline y lit le jeu a demarrer. Sans cette bulle ou sans le module, les ISO ne sont pas listes. */
-static int adr_ready(void) {
-  return file_exists("ux0:app/" ADR_LAUNCHER_ID "/eboot.bin") && file_exists(ADR_BOOTER);
+/* ---- Jeux PSP en ISO / CSO, lances par une bulle relais ----
+ * Bulle relais : une bulle creee avec Adrenaline Bubble Manager et nommee "Area Play Launcher" (ABM la garde
+ * compatible avec chaque version d'Adrenaline), sinon "RetroFlow Adrenaline Launcher" (ux0:app/RETROLNCR).
+ * Elle contient data/boot.bin : le module AdrBubbleBooter d'Adrenaline y lit le jeu a demarrer.
+ * Sans bulle relais ou sans le module, les ISO ne sont pas listes. */
+static int title_key(const char *s, char *out, int n);
+static int is_relay_title(const char *title) {
+  char k[72];
+  title_key(title, k, sizeof(k));
+  return strcmp(k, "areaplaylauncher") == 0;
 }
+static char adr_relay[16]; /* Title ID de la bulle relais ("" = aucune) */
+static void adr_relay_find(void) {
+  static unsigned char sfo[4096];
+  adr_relay[0] = 0;
+  SceUID d = sceIoDopen("ux0:app");
+  if (d >= 0) {
+    SceIoDirent e;
+    for (;;) {
+      memset(&e, 0, sizeof(e));
+      if (sceIoDread(d, &e) <= 0) break;
+      if (!SCE_S_ISDIR(e.d_stat.st_mode) || strlen(e.d_name) > 12) continue;
+      char path[96], title[72];
+      snprintf(path, sizeof(path), "ux0:app/%s/data/boot.bin", e.d_name);
+      if (!file_exists(path)) continue; /* pas une bulle ABM */
+      snprintf(path, sizeof(path), "ux0:app/%s/sce_sys/param.sfo", e.d_name);
+      int len = read_file(path, sfo, sizeof(sfo));
+      if (len > 0 && ((sfo_string(sfo, len, "STITLE", title, sizeof(title)) && is_relay_title(title)) ||
+                      (sfo_string(sfo, len, "TITLE", title, sizeof(title)) && is_relay_title(title)))) {
+        /* ABM renomme le titre court (STITLE, affiche sous l'icone) : les deux titres comptent */
+        snprintf(adr_relay, sizeof(adr_relay), "%s", e.d_name);
+        break;
+      }
+    }
+    sceIoDclose(d);
+  }
+  if (!adr_relay[0] && file_exists("ux0:app/" ADR_LAUNCHER_ID "/eboot.bin"))
+    snprintf(adr_relay, sizeof(adr_relay), "%s", ADR_LAUNCHER_ID);
+}
+static const char *adr_relay_id(void) {
+  static int done;
+  if (!done) {
+    done = 1;
+    adr_relay_find();
+  }
+  return adr_relay;
+}
+static int adr_ready(void) { return adr_relay_id()[0] && file_exists(ADR_BOOTER); }
 
 static int is_disc_name(const char *nm) {
   return ends_with_ci(nm, ".iso") || ends_with_ci(nm, ".cso") || ends_with_ci(nm, ".ciso");
@@ -445,8 +490,9 @@ static void scan_psp_iso(void) {
  * boot.bin (320 octets) : "ABB\0", pilote (0x04), fichier execute (0x08), personnalise (0x0C),
  * bouton PS (0x14), marqueur "BBD1" (0x2C), chemin du jeu en minuscules (0x40, 256 octets). */
 static int adr_prepare(const Game *g, char *err, int errsz) {
-  if (!file_exists("ux0:app/" ADR_LAUNCHER_ID "/eboot.bin")) {
-    snprintf(err, errsz, "Bulle « RetroFlow Adrenaline Launcher » absente (voir README)");
+  adr_relay_find(); /* relue a chaque lancement : la bulle a pu etre creee ou supprimee depuis */
+  if (!adr_relay[0]) {
+    snprintf(err, errsz, "%s", L("Crée une bulle « Area Play Launcher » avec Adrenaline Bubble Manager"));
     return -1;
   }
   if (!file_exists(ADR_BOOTER)) {
@@ -456,13 +502,16 @@ static int adr_prepare(const Game *g, char *err, int errsz) {
   unsigned char b[320];
   memset(b, 0, sizeof(b));
   memcpy(b, "ABB", 4);
-  b[0x04] = 1; /* pilote INFERNO (lit les ISO et les CSO) */
+  b[0x04] = 1; /* pilote INFERNO : celui qu'ABM met par defaut a une nouvelle bulle (0 = NP9660, 2 = MARCH33) */
   b[0x0C] = 1; /* reglages propres a la bulle */
   memcpy(b + 0x2C, "BBD1", 4);
   int o = 0;
   for (const char *c = g->src_path; *c && o < 255; ++c) b[0x40 + o++] = (unsigned char)tolower((unsigned char)*c);
-  sceIoMkdir("ux0:app/" ADR_LAUNCHER_ID "/data", 0777);
-  SceUID f = sceIoOpen("ux0:app/" ADR_LAUNCHER_ID "/data/boot.bin", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0777);
+  char bp[64];
+  snprintf(bp, sizeof(bp), "ux0:app/%s/data", adr_relay);
+  sceIoMkdir(bp, 0777);
+  snprintf(bp, sizeof(bp), "ux0:app/%s/data/boot.bin", adr_relay);
+  SceUID f = sceIoOpen(bp, SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0777);
   int w = f >= 0 ? sceIoWrite(f, b, sizeof(b)) : -1;
   if (f >= 0) sceIoClose(f);
   if (w != (int)sizeof(b)) {
@@ -838,6 +887,7 @@ static void scan_root(const char *root, int primary) {
     if (!sfo_string(sfo_buf, len, "TITLE", title, sizeof(title))) title[0] = 0;
     sfo_string(sfo_buf, len, "CATEGORY", cat, sizeof(cat));
     if (cat[0] && strcmp(cat, "gd") != 0) continue; /* applications seulement */
+    if (strcmp(id, adr_relay_id()) == 0) continue;     /* bulle relais "Area Play Launcher", pas un jeu */
 
     CacheRec r;
     memset(&r, 0, sizeof(r));
@@ -1144,6 +1194,7 @@ static void free_app_textures(void) {
 
 /* Relit les applications installees (option "Scanner la bibliotheque"). */
 static void rescan_library(void) {
+  adr_relay_find(); /* bulle relais creee ou supprimee depuis le demarrage */
   free_app_textures();
   app_n = 0;
   demo_mode = 0;
@@ -1162,7 +1213,7 @@ static int launch_game(Game *g, char *err, int errsz) {
     if (rom_uri(g, uri, sizeof(uri), err, errsz) < 0) return -1;
   } else if (PSP_FILE(g)) { /* jeu PSP en ISO / CSO : la bulle de lancement demarre le jeu dans Adrenaline */
     if (adr_prepare(g, err, errsz) < 0) return -1;
-    snprintf(uri, sizeof(uri), "psgm:play?titleid=%s", ADR_LAUNCHER_ID);
+    snprintf(uri, sizeof(uri), "psgm:play?titleid=%s", adr_relay);
   } else {
     snprintf(uri, sizeof(uri), "psgm:play?titleid=%s", g->id);
   }

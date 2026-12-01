@@ -7,7 +7,7 @@ project(AreaPlayUpdater C)
 include("$ENV{VITASDK}/share/vita.cmake" REQUIRED)
 
 set(UPDATER_TITLEID "ARPL00002")
-set(UPDATER_VERSION "01.00")
+set(UPDATER_VERSION "01.10")
 
 add_executable(AreaPlayUpdater main.c)
 target_compile_options(AreaPlayUpdater PRIVATE -O2 -Wall -Wno-format-truncation)

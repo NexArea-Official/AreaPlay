@@ -2,6 +2,26 @@
 
 All notable changes to Area Play. **1.0** is the first public release. Area Play was developed privately under the name *VitaFlow* (versions 1.x to 6.0); that history is summarised below.
 
+## 1.2
+
+### Added
+- **Saves** (*Settings ▸ Library ▸ Saves*, or *Saves…* in a game's SELECT menu): copies of PSP, PS1 (Adrenaline), PS Vita and RetroArch saves, 3 copies kept per game, restore in one press. Each game shows "Up to date" or "Not up to date". Bulk backup: □ tick, SELECT tick all, △ back up.
+- **Automatic save copy** when you come back from a game launched from Area Play (in the background, after start-up).
+- **Common save folder** `ux0:data/AreaPlay/sauvegardes`: `Historique/<Maker>/<System>/<game>/<date>` (dated copies) and `Partage/<Maker>/<System>` (latest save of each game, PS Vita included), with Emulation Hub folder names.
+- **Newer save on launch:** if `Partage` holds a newer save than the game's own one, Area Play asks: restore and play, keep mine, or cancel.
+- **Storage** (*Settings ▸ System ▸ Storage*): space used by games, patches, DLC, saves, VPKs, PSP ISOs and retro games, with deletion (PS Vita games are uninstalled by the system, saves kept).
+- **New Christmas theme** (offered from 1 December): Santa's sleigh flies across the moon. The old winter backgrounds are removed.
+- **3 new Nexa wallpapers.**
+- **"Area Play Launcher" bubble:** PSP ISO / CSO without a bubble are started through a bubble you create once with Adrenaline Bubble Manager. RetroFlow is no longer needed (its bubble is only used if it is the only one). The first time Area Play finds ISOs without this bubble, a window explains the steps (also in *Settings ▸ System ▸ Help*).
+
+### Improved
+- Covers: when the libretro thumbnail server does not answer (empty since November 2026), images are taken from the libretro-thumbnails repositories on GitHub. Name search ignores owner prefixes such as "Disney's", "Tom Clancy's", "Sid Meier's".
+- Game info (△): favourite and collections next to the system, save status below.
+- Every deletion made from *Storage* is written to `ux0:data/AreaPlay/suppressions.txt`.
+- Updates can now carry up to 256 files (Area Play Updater 1.1, installed by Area Play).
+- Language: on a console that is not set to French, Area Play now starts in English (until you pick a language). Remaining French texts translated.
+- Games that have their own Adrenaline bubble are always started through it, with the settings you chose in ABM.
+
 ## 1.1
 
 ### Added

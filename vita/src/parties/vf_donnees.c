@@ -460,6 +460,10 @@ static void lang_init(void) {
     code[n > 0 ? n : 0] = 0;
     for (char *q = code; *q; ++q)
       if (*q == '\r' || *q == '\n' || *q == ' ') *q = 0;
+  } else { /* pas encore choisie : francais si la console est en francais, sinon anglais */
+    int sys = 1;
+    if (sceRegMgrGetKeyInt("/CONFIG/SYSTEM", "language", &sys) < 0 || sys != 2 /* SCE_SYSTEM_PARAM_LANG_FRENCH */)
+      snprintf(code, sizeof(code), "en");
   }
   lang_load(code);
 }
@@ -477,3 +481,8 @@ static void lang_set(int i) { /* Reglages > Affichage > Langue : immediat, garde
     sceIoClose(f);
   }
 }
+/* Sauvegardes (vf_sauvegardes_jeux.c) : etat "a jour" d'un jeu, affiche dans la vue Liste, la fiche et le menu SELECT. */
+static int draw_save_state(Game *g, float x, float y, float alpha);
+static void draw_memcard(float cx, float cy, unsigned col);
+static void draw_cylinder(float cx, float cy, unsigned col);
+static void draw_memcard_sync(float cx, float cy, unsigned col);

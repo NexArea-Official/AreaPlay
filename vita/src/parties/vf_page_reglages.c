@@ -13,17 +13,17 @@ static int set_group = -1, set_sel = 0; /* -1 = menu des reglages, 0..4 = sous-m
 static const int set_rows[SET_GROUPS][9] = {
     {SR_LANG, SR_VIEW, SR_SYS_MODE, SR_SHOW_ID, SR_HIDDEN, SR_SORT, SR_SOUND, SR_FPS, SR_MSAA},
     {SR_THEME, SR_SNOW, SR_ACCENT, SR_WALL, SR_WALL_DIM, SR_SPLASH_BG, SR_BACKDROP, SR_BD_ICON, SR_GLOSS},
-    {SR_SCAN, SR_EMU, SR_DOWNLOAD, SR_REGION, SR_DELETE, -1, -1, -1, -1},
+    {SR_SCAN, SR_EMU, SR_DOWNLOAD, SR_REGION, SR_SAVES, SR_DELETE, -1, -1, -1},
     {SR_NET_STATE, SR_NET_IP, SR_NET_TEST, SR_TRANSFER, -1, -1, -1, -1, -1},
-    {SR_UPD, SR_NEWS, SR_UPD_AUTO, SR_UPD_INSTALL, SR_RETURN, -1, -1, -1, -1}, /* le dernier : plugin areaplay_return */
+    {SR_UPD, SR_NEWS, SR_UPD_AUTO, SR_UPD_INSTALL, SR_RETURN, SR_STORAGE, SR_LAUNCHER, -1, -1},
     {-1, -1, -1, -1, -1, -1, -1, -1, -1}};
-static const int set_rows_n[SET_GROUPS] = {9, 8, 5, 4, 5, 0};
+static const int set_rows_n[SET_GROUPS] = {9, 8, 6, 4, 7, 0};
 static const char *set_group_names[SET_GROUPS] = {"Affichage", "Thème", "Bibliothèque", "Réseau", "Système", "À propos"};
 static const char *set_group_desc[SET_GROUPS] = {"Langue, vue des jeux, tuiles, identifiant, jeux masqués, tri, performances",
                                                  "Thème, couleur d'accent, fond d'écran, fond dynamique, reflets",
-                                                 "Scanner, émulateurs (RetroArch), jaquettes et fonds, supprimer",
+                                                 "Scanner, émulateurs (RetroArch), jaquettes et fonds, sauvegardes, supprimer",
                                                  "État, adresse IP, test de connexion, transfert Wi-Fi",
-                                                 "Mises à jour, nouveautés, retour après un jeu",
+                                                 "Mises à jour, nouveautés, retour après un jeu, stockage, aides",
                                                  "Version, crédits, licences"};
 
 /* Lignes affichees d'un groupe : « Neige qui tombe » seulement avec le theme Noel. */
@@ -137,7 +137,7 @@ static void draw_settings(int row) {
       [SR_EMU] = "Émulateurs", [SR_REGION] = "Région des jaquettes", [SR_LANG] = "Langue / Language",
       [SR_UPD] = "Mise à jour", [SR_UPD_AUTO] = "Chercher au démarrage", [SR_UPD_INSTALL] = "Installer automatiquement", [SR_NEWS] = "Nouveautés",
       [SR_RETURN] = "Retour dans Area Play après un jeu",
-      [SR_SNOW] = "Animation du thème", [SR_SPLASH_BG] = "Fond d'écran démarrage", [SR_NET_STATE] = "État", [SR_NET_IP] = "Adresse IP", [SR_NET_TEST] = "Tester la connexion", [SR_TRANSFER] = "Transfert Wi-Fi"};
+      [SR_SNOW] = "Animation du thème", [SR_SPLASH_BG] = "Fond d'écran démarrage", [SR_NET_STATE] = "État", [SR_NET_IP] = "Adresse IP", [SR_NET_TEST] = "Tester la connexion", [SR_TRANSFER] = "Transfert Wi-Fi", [SR_STORAGE] = "Stockage", [SR_SAVES] = "Sauvegardes", [SR_LAUNCHER] = "Aides"};
   static const int icon_of[SETTINGS_N] = { /* icone de chaque ligne (fichiers : assets/icons/ICONES.txt) */
       [SR_BACKDROP] = ICO_BACKDROP, [SR_GLOSS] = ICO_GLOSS, [SR_THEME] = ICO_THEME, [SR_ACCENT] = ICO_ACCENT,
       [SR_VIEW] = ICO_VIEW, [SR_SHOW_ID] = ICO_ID, [SR_HIDDEN] = ICO_HIDDEN, [SR_SCAN] = ICO_SCAN,
@@ -145,10 +145,10 @@ static void draw_settings(int row) {
       [SR_WALL] = ICO_WALL, [SR_WALL_DIM] = ICO_DIM, [SR_MSAA] = ICO_MSAA, [SR_FPS] = ICO_FPS,
       [SR_BD_ICON] = ICO_BD_ICON, [SR_SOUND] = ICO_SOUND, [SR_EMU] = ICO_SYS_TILES, [SR_REGION] = ICO_DOWNLOAD, [SR_LANG] = ICO_ID,
       [SR_UPD] = ICO_DOWNLOAD, [SR_UPD_AUTO] = ICO_SCAN, [SR_UPD_INSTALL] = ICO_DOWNLOAD, [SR_NEWS] = ICO_LIBRARY, [SR_RETURN] = ICO_PLAY,
-      [SR_SNOW] = ICO_THEME, [SR_SPLASH_BG] = ICO_WALL, [SR_NET_STATE] = -1, [SR_NET_IP] = ICO_ID, [SR_NET_TEST] = ICO_SEARCH, [SR_TRANSFER] = ICO_DOWNLOAD};
+      [SR_SNOW] = ICO_THEME, [SR_SPLASH_BG] = ICO_WALL, [SR_NET_STATE] = -1, [SR_NET_IP] = ICO_ID, [SR_NET_TEST] = ICO_SEARCH, [SR_TRANSFER] = ICO_DOWNLOAD, [SR_STORAGE] = ICO_LIBRARY, [SR_SAVES] = ICO_DOWNLOAD, [SR_LAUNCHER] = ICO_PLAY};
   for (int kk = 0, nk = set_count(set_group); kk < nk; ++kk) {
     int i = set_row_at(set_group, kk);
-    float y = 92 + kk * 36, w = 640, h = 32;
+    float y = 92 + kk * 36 + (i == SR_DELETE ? 18 : 0), w = 640, h = 32; /* espace avant Supprimer : pas d'appui par erreur */
     float x = CONTENT_X + g_ox;
     int sel = g_zone == ZONE_CONTENT && i == row;
     hit_add(x - g_ox, y, w, h, H_ITEM, kk);
@@ -157,12 +157,14 @@ static void draw_settings(int row) {
                sel ? T.acc : T.card_border, pa);
     if (sel && opt_gloss) gloss(x, y, w, h, 11, 0.45f, 24, pa);
     if (i == SR_NET_STATE) wifi_bars(x + 32, y + 16, 4, fade(sel ? T.acc_text : T.text_soft, pa));
+    else if (i == SR_STORAGE) draw_cylinder(x + 32, y + 16, fade(sel ? T.acc_text : T.text_soft, pa));
+    else if (i == SR_SAVES) draw_memcard_sync(x + 32, y + 16, fade(sel ? T.acc_text : T.text_soft, pa));
     else draw_set_icon(icon_of[i], x + 32, y + 16,
                        i == SR_ACCENT ? fade(T.acc, pa) : fade(sel ? T.acc_text : T.text_soft, pa));
     draw_text(ST_REG, (int)x + 58, (int)y + 23, FS_BODY, fade(T.text, pa), labels[i]);
 
     float rx = x + w - 24;
-    if (i == SR_NEWS || i == SR_TRANSFER) { /* fleche : ouvre la fenetre */
+    if (i == SR_NEWS || i == SR_TRANSFER || i == SR_STORAGE || i == SR_SAVES || i == SR_LAUNCHER) { /* fleche : ouvre la fenetre */
       draw_tri(rx - 10, y + 17, 10, 14, 1, fade(T.text_soft, pa));
     } else if (i == SR_UPD) { /* etat de la mise a jour */
       char v[96];
@@ -393,8 +395,20 @@ static void picker_update(float dt) {
 static void draw_picker(void) {
   float x = 140, y = 56, w = 680, h = 420;
   modal_panel(x, y, w, h, 215);
-  draw_text(ST_SEMI, (int)x + 28, (int)y + 44, FS_SECTION, T.text,
-            !pick_game ? "Image du système" : pick_bg ? "Fond du jeu" : "Jaquette du jeu");
+  if (!pick_game) draw_text(ST_SEMI, (int)x + 28, (int)y + 44, FS_SECTION, T.text, "Image du système");
+  else { /* onglets Jaquette / Fond (L / R) */
+    static const char *tabs[2] = {"Jaquette", "Fond"};
+    float tx = x + 28;
+    for (int t = 0; t < 2; ++t) {
+      int on = t == pick_bg;
+      const char *lb = L(tabs[t]);
+      int tw = text_w(ST_SEMI, FS_SECTION, lb);
+      if (on) round_card(tx - 12, y + 16, tw + 24, 38, 19, T.sel_fill, T.acc, 1.0f);
+      draw_text(ST_SEMI, (int)tx, (int)y + 44, FS_SECTION, on ? T.text : T.muted, lb);
+      tx += tw + 40;
+    }
+    draw_hints((int)tx, (int)y + 42, FS_SMALL, T.muted, "C Changer d'onglet");
+  }
   char buf[96];
   fit_text(ST_REG, FS_BODY, pick_title, (int)w - 56, buf, sizeof(buf));
   draw_text(ST_REG, (int)x + 28, (int)y + 72, FS_BODY, T.muted, buf);
@@ -431,6 +445,6 @@ static void draw_picker(void) {
     draw_text_center(ST_REG, (int)(px + pw / 2), (int)(py + ph / 2 + 6), FS_BODY, T.muted,
                      pick_sel == 0 ? "Image d'origine" : "Chargement...");
   }
-  draw_hints((int)x + 28, (int)(y + h - 22), FS_SMALL, T.muted, "X Appliquer;O Annuler;. Haut / Bas : choisir");
+  draw_hints((int)x + 28, (int)(y + h - 22), FS_SMALL, T.muted, "X Appliquer;O Annuler;. Haut / Bas : choisir, Gauche / Droite : page");
 }
 

@@ -76,6 +76,11 @@ static void wall_set(const char *ref) {
 }
 
 static void wall_load_setting(void) {
+  const char *w = custom_get("wall");
+  if (w && strncmp(w, "x:hiver", 7) == 0) { /* anciens fonds d'hiver de Noel (retires en 1.2) : fond du theme */
+    custom_set("wall", NULL);
+    custom_save();
+  }
   wall_path_of(custom_get("wall"), wall_path, sizeof(wall_path));
 }
 

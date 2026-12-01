@@ -5,6 +5,26 @@
 # Les lignes qui commencent par # sont ignorées. Ce fichier est livré avec l'appli (et avec chaque mise à jour) ;
 # publication/preparer_maj.py y reprend les lignes de la nouvelle version pour latest.txt.
 
+= 1.2
+fr: Sauvegardes (Réglages > Bibliothèque ou SELECT) : copies PSP, PS1, PS Vita et RetroArch, restitution en un geste
+fr: Copie automatique de la sauvegarde au retour d'un jeu
+fr: Au lancement, une sauvegarde plus récente du dossier Partage vous est proposée
+fr: Toutes les sauvegardes dans ux0:data/AreaPlay/sauvegardes, faciles à copier sur PC
+fr: Stockage (Réglages > Système) : place prise par chaque jeu, et suppression
+fr: ISO PSP sans bulle : lancés par une bulle « Area Play Launcher » créée avec ABM, sans RetroFlow
+fr: Jaquettes plus faciles à trouver
+fr: Fiche du jeu revue : favori, collections et état de la sauvegarde
+fr: Nouveau thème de Noël, proposé le 1er décembre
+en: Saves (Settings > Library or SELECT): PSP, PS1, PS Vita and RetroArch backups, one-step restore
+en: Automatic save backup when you come back from a game
+en: When launching, a newer save from the Partage folder is offered
+en: All saves in ux0:data/AreaPlay/sauvegardes, easy to copy to a PC
+en: Storage (Settings > System): space used by each game, and deletion
+en: PSP ISOs without a bubble: launched through an "Area Play Launcher" bubble made with ABM, no RetroFlow
+en: Covers easier to find
+en: Reworked game info: favourite, collections and save status
+en: New Christmas theme, offered on December 1st
+
 = 1.1
 fr: Mises à jour depuis l'appli : recherche au démarrage, notification, installation par Area Play Updater (installé par l'appli)
 fr: Installation automatique des mises à jour au choix, et nouveautés de chaque version (Réglages > Système)

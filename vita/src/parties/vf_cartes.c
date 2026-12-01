@@ -94,6 +94,7 @@ static void session_cancel(const char *id) {
   }
   sceIoRemove(SESSION_FILE);
 }
+static char sv_last_id[16]; /* jeu dont on revient (session.txt) : sa sauvegarde est copiee apres le chargement */
 /* Au demarrage : si une session etait en cours, on ajoute sa duree (plafonnee a 6 h). */
 static void session_end(void) {
   char buf[48];
@@ -106,6 +107,7 @@ static void session_end(void) {
   char *bar = strchr(buf, '|');
   if (!bar) return;
   *bar = 0;
+  snprintf(sv_last_id, sizeof(sv_last_id), "%s", buf);
   long long start = atoll(bar + 1), now = (long long)time(NULL);
   if (start <= 0 || now <= start) return;
   long long d = now - start;

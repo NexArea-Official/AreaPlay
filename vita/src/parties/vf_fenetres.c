@@ -137,7 +137,10 @@ static void draw_wp_picker(void) {
 
 static int menu_open, menu_sel;
 static Game *menu_game;
-enum { MI_PLAY, MI_FAV, MI_COLL, MI_KIND, MI_RENAME, MI_IMAGE, MI_ALTCOVER, MI_BGIMG, MI_DL, MI_HIDE, MI_CLOSE, MI_COUNT };
+/* Options du jeu (SELECT). Pas de ligne Fermer : O ferme. Sauvegardes : seulement si le jeu en a (menu_saves). */
+enum { MI_PLAY, MI_FAV, MI_COLL, MI_KIND, MI_RENAME, MI_IMAGE, MI_ALTCOVER, MI_DL, MI_SAVES, MI_HIDE, MI_COUNT };
+static int menu_saves; /* 1 = le jeu du menu a une sauvegarde (calcule a l'ouverture du menu) */
+static int menu_has(int i) { return i != MI_SAVES || menu_saves; }
 static int lists_changed; /* les listes ont change : on replace la selection */
 
 static void set_kind(Game *g, int nk) {

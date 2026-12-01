@@ -566,8 +566,8 @@ Language, game view, tiles, ID, hidden games, sorting, performance
 Thème, couleur d'accent, fond d'écran, fond dynamique, reflets
 Theme, accent color, wallpaper, dynamic background, reflections
 
-Scanner, émulateurs (RetroArch), jaquettes et fonds, supprimer
-Scan, emulators (RetroArch), covers and backgrounds, delete
+Scanner, émulateurs (RetroArch), jaquettes et fonds, sauvegardes, supprimer
+Scan, emulators (RetroArch), covers and backgrounds, saves, delete
 
 Images (ux0:data/AreaPlay) : covers, backgrounds, systems, icons   (SELECT : choisir)
 Images (ux0:data/AreaPlay): covers, backgrounds, systems, icons   (SELECT: choose)
@@ -817,8 +817,8 @@ Copy PNG or JPG files to
 Chargement...
 Loading...
 
-X Appliquer;O Annuler;. Haut / Bas : choisir
-X Apply;O Cancel;. Up / Down: choose
+X Appliquer;O Annuler;. Haut / Bas : choisir, Gauche / Droite : page
+X Apply;O Cancel;. Up / Down: choose, Left / Right: page
 
 # ---- Emulators ----
 Aucun émulateur installé (RetroArch, Emu4Vita++, DaedalusX64...)
@@ -1026,8 +1026,6 @@ Catalogue
 Catalogue
 AFFICHAGE : CATALOGUE
 VIEW: CATALOGUE
-Bulle « RetroFlow Adrenaline Launcher » absente (voir README)
-"RetroFlow Adrenaline Launcher" bubble missing (see README)
 Module AdrBubbleBooter absent (voir README)
 AdrBubbleBooter module missing (see README)
 Écriture de boot.bin impossible (0x%08X)
@@ -1134,8 +1132,8 @@ Système
 System
 Mises à jour, retour après un jeu
 Updates, return after a game
-Mises à jour, nouveautés, retour après un jeu
-Updates, what's new, return after a game
+Mises à jour, nouveautés, retour après un jeu, stockage, aides
+Updates, what's new, return after a game, storage, help
 Nouveautés
 What's new
 Version %s disponible
@@ -1250,3 +1248,256 @@ Mises à jour
 Updates
 Nouveautés : Réglages > Système > Nouveautés.
 What's new: Settings > System > What's new.
+Jaquette et fond...
+Cover and background...
+Sauvegardes...
+Saves...
+Jaquette
+Cover
+Fond
+Background
+C Changer d'onglet
+C Switch tab
+Sauvegardes
+Saves
+Sauvegardé
+Saved
+Pas sauvegardé depuis la dernière partie
+Not saved since the last play
+Aucune sauvegarde du jeu
+No save for this game
+Synchronisation : aucun serveur configuré
+Sync: no server set up
+Créer une sauvegarde
+Create a backup
+Synchroniser
+Sync
+= sauvegarde actuelle
+= current save
+Aucune copie pour l'instant.
+No backup yet.
+Restituer la copie du %s ?
+Restore the backup from %s?
+Supprimer la copie du %s ?
+Delete the backup from %s?
+X Confirmer;O Annuler
+X Confirm;O Cancel
+X Restituer;S Supprimer la copie;O Fermer
+X Restore;S Delete backup;O Close
+Sauvegarde restituée
+Save restored
+Restitution impossible
+Could not restore
+Copie supprimée
+Backup deleted
+Aucune sauvegarde à copier
+No save to back up
+Sauvegarde créée
+Backup created
+Copie impossible (carte pleine ?)
+Backup failed (card full?)
+Synchronisation : bientôt (serveur à configurer)
+Sync: coming soon (server to set up)
+Stockage
+Storage
+%s libres sur %s
+%s free of %s
+Sur ux0:
+On ux0:
+Plus gros jeux
+Biggest games
+Calcul des tailles...
+Measuring sizes...
+Calcul interrompu
+Measuring stopped
+Jeux et applis PS Vita
+PS Vita games and apps
+Patchs et DLC
+Patches and DLC
+Jeux PSP et PS1
+PSP and PS1 games
+Jeux rétro
+Retro games
+Sauvegardes PS Vita
+PS Vita saves
+Area Play (images, copies)
+Area Play (images, backups)
+Autres données
+Other data
+%d jeux PSP et RetroArch
+%d PSP and RetroArch games
+%d jeu PSP ou RetroArch
+%d PSP or RetroArch game
+Aucune sauvegarde trouvée.
+No save found.
+X Ouvrir;O Fermer
+X Open;O Close
+pas de sauvegarde
+no save
+%d copies
+%d backups
+%d copie
+%d backup
+Choisis une mémoire pour voir ses dossiers.
+Pick a storage to see its folders.
+Total : %s
+Total: %s
+Dossier vide.
+Empty folder.
+X Ouvrir;O Retour
+X Open;O Back
+O Retour
+O Back
+DLC
+DLC
+Patchs
+Patches
+Données des applis
+App data
+Captures et images
+Screenshots and pictures
+Musique
+Music
+Vidéos
+Videos
+Plugins
+Plugins
+Fichiers temporaires
+Temporary files
+ISO PSP
+PSP ISOs
+Sauvegardes PSP
+PSP saves
+Jeux PSP (EBOOT)
+PSP games (EBOOT)
+%s  ·  %d copies, la dernière le %s
+%s  ·  %d backups, the latest on %s
+%s  ·  %d copie, le %s
+%s  ·  %d backup, on %s
+%s  ·  pas encore de copie
+%s  ·  no backup yet
+Supprimé
+Deleted
+Suppression impossible
+Could not delete
+Suppression en cours...
+Deleting...
+Désinstaller « %s » (%s) ?
+Uninstall "%s" (%s)?
+Supprimer « %s » (%s) ?
+Delete "%s" (%s)?
+Vraiment ? Définitif (les sauvegardes sont gardées).
+Really? This is final (saves are kept).
+Vraiment ? C'est définitif.
+Really? This is final.
+X Ouvrir;S Supprimer;O Retour
+X Open;S Delete;O Back
+S Supprimer;O Retour
+S Delete;O Back
+%s  ·  %d copies
+%s  ·  %d backups
+%s  ·  %d copie
+%s  ·  %d backup
+X Restituer;S Supprimer la copie;O Retour
+X Restore;S Delete backup;O Back
+X Valider;O Retour
+X Confirm;O Back
+X Choisir;O Fermer
+X Choose;O Close
+%s  ·  %s  ·  %d copies
+%s  ·  %s  ·  %d backups
+%s  ·  %s  ·  %d copie
+%s  ·  %s  ·  %d backup
+À jour
+Up to date
+Pas à jour
+Not up to date
+Aucune sauvegarde
+No save
+Synchro non configurée
+Sync not set up
+Copies pour cette console seulement
+Backups for this console only
+Sauvegardes PS Vita : chiffrées pour cette console, pas de synchro
+PS Vita saves are encrypted for this console: no sync
+%d nouvelles copies
+%d new backups
+%d nouvelle copie
+%d new backup
+Sauvegarde en cours... %d / %d
+Backing up... %d / %d
+X Choisir;S Cocher;T Sauvegarder la sélection;O Fermer
+X Choose;S Tick;T Back up selection;O Close
+X Choisir;S Cocher;T Tout sauvegarder;O Fermer
+X Choose;S Tick;T Back up all;O Close
+Jeux PSP (ISO)
+PSP games (ISO)
+Jeux PSP et PS1 (EBOOT)
+PSP and PS1 games (EBOOT)
+Sauvegardes PSP et PS1
+PSP and PS1 saves
+S Cocher;E Tout;T Sauvegarder la sélection;O Fermer
+S Tick;E All;T Back up selection;O Close
+S Cocher;E Tout;T Tout sauvegarder;O Fermer
+S Tick;E All;T Back up all;O Close
+Sauvegarde copiée automatiquement
+Save copied automatically
+Restitution impossible
+Restore failed
+Sauvegarde plus récente
+Newer save
+Une sauvegarde plus récente a été trouvée dans le Partage. Voulez-vous la restituer ?
+A newer save was found in the Shared folder. Restore it?
+X Restituer et jouer;O Garder la mienne;T Annuler
+X Restore and play;O Keep mine;T Cancel
+Crée une bulle « Area Play Launcher » avec Adrenaline Bubble Manager
+Create an "Area Play Launcher" bubble with Adrenaline Bubble Manager
+Copie de la sauvegarde en cours...
+Copying the save...
+Jeux PSP sans bulle
+PSP games without a bubble
+Pour lancer vos ISO PSP sans bulle, Area Play a besoin d'une bulle de lancement :
+To launch your PSP ISOs without a bubble, Area Play needs a launcher bubble:
+1. Dans Adrenaline Bubble Manager, créez une bulle pour n'importe quel jeu
+1. In Adrenaline Bubble Manager, create a bubble for any game
+2. Renommez-la « Area Play Launcher »
+2. Rename it "Area Play Launcher"
+3. Réglages > Bibliothèque > Scanner la bibliothèque
+3. Settings > Library > Scan library
+X Fermer;O Me le rappeler
+X Close;O Remind me
+Bulle de lancement trouvée
+Launcher bubble found
+Aides
+Help
+
+# ---- Mise a jour, plugin de retour (1.2) ----
+Area Play Updater n'est pas installé
+Area Play Updater is not installed
+
+Mise à jour %s disponible
+Update %s available
+
+Mise à jour %s prête
+Update %s ready
+
+Mise à jour annulée
+Update cancelled
+
+Échec de la mise à jour
+Update failed
+
+X Installer;O Plus tard
+X Install;O Later
+
+X Réessayer;O Plus tard
+X Retry;O Later
+
+Installation...
+Installing...
+
+Téléchargement de la mise à jour %s
+Downloading update %s
+
+Préparation de l'installation...
+Preparing the installation...

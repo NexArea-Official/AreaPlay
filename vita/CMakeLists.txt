@@ -11,7 +11,7 @@ set(VF_DIR "AreaPlay")
 set(VITA_APPNAME "AreaPlay") # nom des fichiers produits (build\AreaPlay.vpk), utilise par build.cmd
 # Identifiant de la bulle (9 caracteres). VitaFlow utilisait VFLW00001 : Area Play s'installe a cote.
 set(VITA_TITLEID "ARPL00001")
-set(VITA_VERSION "01.10")
+set(VITA_VERSION "01.20")
 
 project(${VITA_APPNAME} C)
 include("$ENV{VITASDK}/share/vita.cmake" REQUIRED)

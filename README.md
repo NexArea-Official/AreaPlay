@@ -92,7 +92,7 @@ It is an app launched from its bubble, on top of LiveArea: nothing is replaced o
 - **Native and fast.** Written in C with vita2d. The library is scanned once, then only when you ask: start-up stays quick even with hundreds of games.
 - **Home screen** with the last game played in large, *Recently played* below, and a *Launch* button to jump back in.
 - **Retro games launched directly** with the right core: RetroArch, Emu4Vita++, or standalone emulators (DaedalusX64, Flycast, DSVita, Azahar, EasyRPG). Choose the emulator per system in *Settings ▸ Library ▸ Emulators*.
-- **PS1 EBOOTs without a bubble** through RetroArch, and **PSP ISO / CSO without a bubble** through RetroFlow's Adrenaline launcher, if you have it.
+- **PS1 EBOOTs without a bubble** through RetroArch, and **PSP ISO / CSO without a bubble** through an "Area Play Launcher" bubble made once with Adrenaline Bubble Manager.
 
 ### Covers and backgrounds, automatic
 - **One button downloads everything:** box art and full-screen backgrounds for the whole library (*Settings ▸ Library ▸ Download covers and backgrounds*).
@@ -120,6 +120,8 @@ It is an app launched from its bubble, on top of LiveArea: nothing is replaced o
 - **Built-in secure connection** (curl + OpenSSL): covers and updates work on any firmware, no iTLS-Enso needed.
 - **Network page:** Wi-Fi state, IP address, and a connection test for the image and update servers.
 - **What's new:** the changes of every version, in *Settings ▸ System ▸ What's new*.
+- **Saves:** copies of PSP, PS1, PS Vita and RetroArch saves, automatic copy after a game, one common folder to keep on a PC.
+- **Storage:** see what takes space (games, patches, DLC, saves, VPKs) and delete it.
 
 ## How it works
 
@@ -149,7 +151,7 @@ For Vita and PSP games, covers are looked up by game ID; for retro games and PS1
 - You install a VPK only once. When a new version is out, a notification appears at the top right: **✕ Install** downloads it, **○ Later** folds it into a small icon next to "Area Play" at the bottom right.
 - *Settings ▸ System*: check at start-up, install automatically, list of changes.
 - Every file is checked (size and checksum) before anything is replaced. If a download fails, your current version stays untouched.
-- **Coming from 1.0?** Install the 1.1 VPK once with VitaShell; every following version comes through the app.
+- **Coming from 1.0?** Install the latest VPK once with VitaShell; every following version comes through the app.
 
 ## Where your games go
 
@@ -158,7 +160,7 @@ For Vita and PSP games, covers are looked up by game ID; for retro games and PS1
 | PS Vita games and homebrews | Installed on the console (LiveArea bubbles) |
 | PSP and PS1 games with a bubble | Installed on the console (Adrenaline bubbles) |
 | PS1 EBOOTs without a bubble | `ux0:pspemu/PSP/GAME/` (launched through RetroArch) |
-| PSP ISO / CSO without a bubble | `ux0:pspemu/ISO/` (with RetroFlow Adrenaline Launcher, see below) |
+| PSP ISO / CSO without a bubble | `ux0:pspemu/ISO/` (with an "Area Play Launcher" bubble, see below) |
 | Retro games | `ux0:roms/<system>/` (a README is created there on first start) |
 | 3DS and DS games | Azahar (`ux0:data/azahar/roms`) and DSVita (`ux0:data/dsvita`) folders |
 | Your own covers and backgrounds | `ux0:data/AreaPlay/covers/` and `backgrounds/`, or through the Wi-Fi transfer |
@@ -187,7 +189,9 @@ The server runs only while the window is open, and the console stays awake meanw
 
 - Games with a LiveArea bubble are launched directly.
 - PS1 EBOOTs without a bubble can be launched through RetroArch (PCSX ReARMed core).
-- **PSP ISO / CSO without a bubble (optional)**: if **RetroFlow** is installed (its "RetroFlow Adrenaline Launcher" bubble and the AdrBubbleBooter module), Area Play lists the ISO / CSO files of `pspemu/ISO` and launches them directly. Run *Settings ▸ Library ▸ Scan library* once after installing RetroFlow.
+- **PSP ISO / CSO without a bubble (optional)**: create **once** a bubble with *Adrenaline Bubble Manager* (for any game) and rename it **Area Play Launcher**. Area Play finds it, hides it from your library, and uses it to start every ISO / CSO of `pspemu/ISO` that has no bubble of its own. Then run *Settings ▸ Library ▸ Scan library*. These steps are also shown in *Settings ▸ System ▸ Help*. The bubble is kept up to date by ABM, so it keeps working with new Adrenaline versions (tested with Adrenaline 8.0.2).
+  - An Area Play icon for this bubble is in [`docs/launcher-icon0.png`](docs/launcher-icon0.png): copy it to `ux0:app/<bubble ID>/sce_sys/icon0.png` **and** `ur0:appmeta/<bubble ID>/icon0.png`, then restart the console.
+  - **RetroFlow users:** RetroFlow replaces Adrenaline's modules with its own copies at every start. With Adrenaline 8 this makes every PSP and PS1 game crash (black screen, then "Could not reload adrenaline_kernel.skprx"). If that happens, uninstall RetroFlow and its "RetroFlow Adrenaline Launcher" bubble, open ABM once, and restart the console. Area Play still uses the RetroFlow bubble if it is the only one present.
 
 Area Play never ships emulators, BIOS files or games. Use your own legally obtained games.
 
@@ -217,6 +221,24 @@ Turn on *Settings ▸ System ▸ Return to Area Play after a game*. The first ti
 
 **To remove it:** remove the `ux0:tai/areaplay_return.suprx` line from `config.txt` (or put back `config.txt.areaplay.bak`), restart, then delete the file.
 
+### Saves
+
+*Settings ▸ Library ▸ Saves*, or *Saves…* in a game's SELECT menu.
+
+- PSP, PS1 (Adrenaline), PS Vita and RetroArch saves. Homebrews (as you sorted them) and ports without a real save are left out.
+- Each game shows **Up to date** (green) or **Not up to date** (red). △ makes a copy, a copy can be put back in one press (the current save is copied first). The last 3 copies of each game are kept.
+- **Bulk backup:** □ ticks a game, SELECT ticks or unticks all, △ backs up the ticked games (or all of them).
+- **Automatic copy:** when you come back from a game launched from Area Play, its save is copied if it changed.
+- Everything goes to one folder, `ux0:data/AreaPlay/sauvegardes`, sorted like Emulation Hub:
+  - `Historique/<Maker>/<System>/<game>/<date>/`: the dated copies;
+  - `Partage/<Maker>/<System>/`: the latest save of each game, as is. Copy this folder to a PC with VitaShell to keep your saves safe (after a format, for example).
+- If `Partage` holds a newer save than the game's own one (put there by hand, later by sync), Area Play asks before launching: restore and play, keep mine, or cancel.
+- PS Vita saves are encrypted for your console: their copies only work on the same console.
+
+### Storage
+
+*Settings ▸ System ▸ Storage*: space used on each memory card by games, patches, DLC, saves, VPKs, PSP ISOs and retro games. □ deletes the selected item after two confirmations; a PS Vita game is uninstalled by the system (its saves are kept). System folders and plugins are not shown.
+
 ## Controls
 
 | Button | Action |
@@ -236,6 +258,7 @@ Everything also works with the touch screen: tap to select, tap again to open, s
 - **No covers?** *Settings ▸ Network ▸ Test the connection*: it checks the cover server and the update server separately.
 - **A game is missing?** *Settings ▸ Library ▸ Scan library*.
 - **Something else?** `ux0:data/AreaPlay/log.txt` lists what Area Play did (scan, downloads, updates, transfers). Attach it to an [issue](../../issues).
+- **Something deleted?** `ux0:data/AreaPlay/suppressions.txt` lists every deletion made from *Storage* (date, path, result).
 
 ## Building from source
 

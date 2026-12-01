@@ -39,8 +39,8 @@ if not exist "src\parties\vf_donnees.c" (
   exit /b 1
 )
 
-findstr /c:"VF_VERSION_NUM \"1.1\"" src\main.c >nul
-if errorlevel 1 echo ATTENTION : ce src\main.c n'est PAS la version 1.1 ^(ancien fichier ?^)
+findstr /c:"VF_VERSION_NUM \"1.2\"" src\main.c >nul
+if errorlevel 1 echo ATTENTION : ce src\main.c n'est PAS la version 1.2 ^(ancien fichier ?^)
 
 findstr /c:"SceAppMgr_stub" CMakeLists.txt >nul
 if errorlevel 1 (

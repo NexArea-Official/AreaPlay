@@ -92,7 +92,7 @@ C'est une appli qu'on lance depuis sa bulle, par-dessus le LiveArea : rien n'est
 - **Natif et rapide.** Écrit en C avec vita2d. La bibliothèque est lue une fois, puis seulement à la demande : le démarrage reste rapide, même avec des centaines de jeux.
 - **Écran d'accueil** avec le dernier jeu lancé en grand, *Récemment joués* en dessous, et un bouton *Lancer le jeu* pour reprendre tout de suite.
 - **Jeux rétro lancés directement** avec le bon cœur : RetroArch, Emu4Vita++, ou émulateurs autonomes (DaedalusX64, Flycast, DSVita, Azahar, EasyRPG). L'émulateur se choisit par système dans *Réglages ▸ Bibliothèque ▸ Émulateurs*.
-- **EBOOT PS1 sans bulle** par RetroArch, et **ISO / CSO PSP sans bulle** par le lanceur Adrenaline de RetroFlow, si vous l'avez.
+- **EBOOT PS1 sans bulle** par RetroArch, et **ISO / CSO PSP sans bulle** par une bulle « Area Play Launcher » créée une fois avec Adrenaline Bubble Manager.
 
 ### Jaquettes et fonds automatiques
 - **Un bouton télécharge tout :** jaquettes et fonds plein écran pour toute la bibliothèque (*Réglages ▸ Bibliothèque ▸ Télécharger jaquettes et fonds*).
@@ -120,6 +120,8 @@ C'est une appli qu'on lance depuis sa bulle, par-dessus le LiveArea : rien n'est
 - **Connexion sécurisée intégrée** (curl + OpenSSL) : jaquettes et mises à jour quel que soit le firmware, sans iTLS-Enso.
 - **Page Réseau :** état du Wi-Fi, adresse IP, et test de connexion des serveurs d'images et de mises à jour.
 - **Nouveautés :** les changements de chaque version, dans *Réglages ▸ Système ▸ Nouveautés*.
+- **Sauvegardes :** copies des sauvegardes PSP, PS1, PS Vita et RetroArch, copie automatique après un jeu, un dossier commun à garder sur PC.
+- **Stockage :** voyez ce qui prend de la place (jeux, patchs, DLC, sauvegardes, VPK) et supprimez-le.
 
 ## Comment ça marche
 
@@ -149,7 +151,7 @@ Pour les jeux Vita et PSP, les jaquettes sont cherchées par l'identifiant du je
 - Vous n'installez un VPK qu'une fois. Quand une nouvelle version sort, une notification apparaît en haut à droite : **✕ Installer** la télécharge, **○ Plus tard** la replie en une petite icône à côté de « Area Play », en bas à droite.
 - *Réglages ▸ Système* : recherche au démarrage, installation automatique, liste des nouveautés.
 - Chaque fichier est vérifié (taille et somme de contrôle) avant de remplacer quoi que ce soit. Si un téléchargement échoue, votre version actuelle reste intacte.
-- **Vous êtes en 1.0 ?** Installez une fois le VPK 1.1 avec VitaShell ; toutes les versions suivantes arriveront par l'appli.
+- **Vous êtes en 1.0 ?** Installez une fois le dernier VPK avec VitaShell ; toutes les versions suivantes arriveront par l'appli.
 
 ## Où ranger vos jeux
 
@@ -158,7 +160,7 @@ Pour les jeux Vita et PSP, les jaquettes sont cherchées par l'identifiant du je
 | Jeux PS Vita et homebrews | Installés sur la console (bulles du LiveArea) |
 | Jeux PSP et PS1 avec bulle | Installés sur la console (bulles Adrenaline) |
 | EBOOT PS1 sans bulle | `ux0:pspemu/PSP/GAME/` (lancés par RetroArch) |
-| ISO / CSO PSP sans bulle | `ux0:pspemu/ISO/` (avec RetroFlow Adrenaline Launcher, voir plus bas) |
+| ISO / CSO PSP sans bulle | `ux0:pspemu/ISO/` (avec une bulle « Area Play Launcher », voir plus bas) |
 | Jeux rétro | `ux0:roms/<système>/` (un LISEZMOI y est créé au premier démarrage) |
 | Jeux 3DS et DS | Dossiers d'Azahar (`ux0:data/azahar/roms`) et de DSVita (`ux0:data/dsvita`) |
 | Vos jaquettes et fonds | `ux0:data/AreaPlay/covers/` et `backgrounds/`, ou par le transfert Wi-Fi |
@@ -187,7 +189,9 @@ Le serveur ne tourne que fenêtre ouverte, et la console reste éveillée pendan
 
 - Les jeux qui ont une bulle LiveArea sont lancés directement.
 - Les EBOOT PS1 sans bulle peuvent être lancés par RetroArch (cœur PCSX ReARMed).
-- **ISO / CSO PSP sans bulle (facultatif)** : si **RetroFlow** est installé (sa bulle « RetroFlow Adrenaline Launcher » et le module AdrBubbleBooter), Area Play liste les ISO / CSO de `pspemu/ISO` et les lance directement. Faites une fois *Réglages ▸ Bibliothèque ▸ Scanner la bibliothèque* après avoir installé RetroFlow.
+- **ISO / CSO PSP sans bulle (facultatif)** : créez **une seule fois** une bulle avec *Adrenaline Bubble Manager* (pour n'importe quel jeu) et renommez-la **Area Play Launcher**. Area Play la retrouve, la masque de votre bibliothèque et s'en sert pour démarrer chaque ISO / CSO de `pspemu/ISO` qui n'a pas sa propre bulle. Faites ensuite *Réglages ▸ Bibliothèque ▸ Scanner la bibliothèque*. Ces étapes sont aussi rappelées dans *Réglages ▸ Système ▸ Aides*. La bulle est tenue à jour par ABM : elle continue de marcher avec les nouvelles versions d'Adrenaline (testé avec Adrenaline 8.0.2).
+  - Une icône Area Play pour cette bulle se trouve dans [`docs/launcher-icon0.png`](docs/launcher-icon0.png) : copiez-la dans `ux0:app/<ID de la bulle>/sce_sys/icon0.png` **et** `ur0:appmeta/<ID de la bulle>/icon0.png`, puis redémarrez la console.
+  - **Vous utilisez RetroFlow ?** RetroFlow remplace les modules d'Adrenaline par ses propres copies à chaque démarrage. Avec Adrenaline 8, tous les jeux PSP et PS1 plantent alors (écran noir, puis « Could not reload adrenaline_kernel.skprx »). Dans ce cas, désinstallez RetroFlow et sa bulle « RetroFlow Adrenaline Launcher », ouvrez ABM une fois, puis redémarrez la console. Area Play utilise encore la bulle de RetroFlow si c'est la seule présente.
 
 Area Play ne fournit jamais d'émulateurs, de BIOS ni de jeux. Utilisez vos propres jeux obtenus légalement.
 
@@ -217,6 +221,24 @@ Activez *Réglages ▸ Système ▸ Retour dans Area Play après un jeu*. La pre
 
 **Pour le retirer :** enlevez la ligne `ux0:tai/areaplay_return.suprx` de `config.txt` (ou remettez `config.txt.areaplay.bak`), redémarrez, puis supprimez le fichier.
 
+### Sauvegardes
+
+*Réglages ▸ Bibliothèque ▸ Sauvegardes*, ou *Sauvegardes…* dans le menu SELECT d'un jeu.
+
+- Sauvegardes PSP, PS1 (Adrenaline), PS Vita et RetroArch. Les homebrews (selon votre classement) et les portages sans vraie sauvegarde sont écartés.
+- Chaque jeu affiche **À jour** (vert) ou **Pas à jour** (rouge). △ fait une copie, une copie se remet en place en un appui (la sauvegarde actuelle est copiée d'abord). Les 3 dernières copies de chaque jeu sont gardées.
+- **Copie en masse :** □ coche un jeu, SELECT coche ou décoche tout, △ sauvegarde les jeux cochés (ou tous).
+- **Copie automatique :** au retour d'un jeu lancé depuis Area Play, sa sauvegarde est copiée si elle a changé.
+- Tout va dans un seul dossier, `ux0:data/AreaPlay/sauvegardes`, rangé comme Emulation Hub :
+  - `Historique/<Constructeur>/<Système>/<jeu>/<date>/` : les copies datées ;
+  - `Partage/<Constructeur>/<Système>/` : la dernière sauvegarde de chaque jeu, telle quelle. Copiez ce dossier sur un PC avec VitaShell pour garder vos sauvegardes à l'abri (après un formatage, par exemple).
+- Si `Partage` contient une sauvegarde plus récente que celle du jeu (déposée à la main, plus tard par synchronisation), Area Play demande avant de lancer : restituer et jouer, garder la mienne, ou annuler.
+- Les sauvegardes PS Vita sont chiffrées pour votre console : leurs copies ne marchent que sur la même console.
+
+### Stockage
+
+*Réglages ▸ Système ▸ Stockage* : place prise sur chaque carte mémoire par les jeux, patchs, DLC, sauvegardes, VPK, ISO PSP et jeux rétro. □ supprime l'élément choisi après deux confirmations ; un jeu PS Vita est désinstallé par le système (ses sauvegardes sont gardées). Les dossiers système et les plugins ne sont pas affichés.
+
 ## Commandes
 
 | Bouton | Action |
@@ -236,6 +258,7 @@ Tout fonctionne aussi à l'écran tactile : un toucher sélectionne, un deuxièm
 - **Pas de jaquettes ?** *Réglages ▸ Réseau ▸ Tester la connexion* : il vérifie séparément le serveur des jaquettes et celui des mises à jour.
 - **Un jeu manque ?** *Réglages ▸ Bibliothèque ▸ Scanner la bibliothèque*.
 - **Autre chose ?** `ux0:data/AreaPlay/log.txt` note ce qu'Area Play a fait (lecture, téléchargements, mises à jour, transferts). Joignez-le à une [issue](../../issues).
+- **Quelque chose a disparu ?** `ux0:data/AreaPlay/suppressions.txt` note chaque suppression faite depuis le *Stockage* (date, chemin, résultat).
 
 ## Compiler
 

@@ -267,6 +267,30 @@ static void url_enc(const char *s, char *out, int n) {
   out[o] = 0;
 }
 
+/* Images libretro : le serveur thumbnails.libretro.com, ou (s'il repond 404 : vide depuis le 23/11/2026) les depots
+ * GitHub libretro-thumbnails, meme contenu. Liste : arbre GitHub en JSON ("path": "nom.png"). Pour toute la session. */
+static volatile int lr_gh;
+static void lr_repo(int sys, char *out, int n) { /* "Sony - PlayStation" -> "Sony_-_PlayStation" */
+  snprintf(out, n, "%s", bg_db[sys]);
+  for (char *c = out; *c; ++c)
+    if (*c == ' ') *c = '_';
+}
+static void lr_list_url(char *out, int n, int sys, const char *art) {
+  char repo[96];
+  lr_repo(sys, repo, sizeof(repo));
+  if (lr_gh) snprintf(out, n, "https://api.github.com/repos/libretro-thumbnails/%s/git/trees/master:%s", repo, art);
+  else snprintf(out, n, "http://thumbnails.libretro.com/%s/%s/", bg_folder[sys], art);
+}
+/* Image : name = lien de la liste (deja encode, serveur libretro) ou nom brut (raw = 1, ou liste GitHub). */
+static void lr_img_url(char *out, int n, int sys, const char *art, const char *name, int raw) {
+  char enc[400], repo[96];
+  if (raw || lr_gh) url_enc(name, enc, sizeof(enc));
+  else snprintf(enc, sizeof(enc), "%s", name);
+  lr_repo(sys, repo, sizeof(repo));
+  if (lr_gh) snprintf(out, n, "https://raw.githubusercontent.com/libretro-thumbnails/%s/master/%s/%s", repo, art, enc);
+  else snprintf(out, n, "http://thumbnails.libretro.com/%s/%s/%s", bg_folder[sys], art, enc);
+}
+
 /* Console d'une ROM, pour ses images : coeur choisi pour le systeme, precise par l'extension du fichier. */
 static int rom_db_of(const Game *g) {
   const char *code = rom_core_of(g->rom - 1);
@@ -314,10 +338,39 @@ static unsigned char jq_n[DL_MAX];
 static int ls_sys, ls_art, ls_state, ls_vl;
 static char ls_val[220];
 
-/* Nom "comparable" : minuscules, lettres et chiffres seulement, sans ce qui est entre () ou [], sans le mot "the". */
+/* Prefixe d'auteur ou de marque, ignore des deux cotes ("Disney's Aladdin" = "Aladdin (USA)").
+ * Liste fermee : un mot en 's quelconque ne doit pas sauter ("Assassin's Creed"). 0 si aucun. */
+static int owner_prefix(const char *in) {
+  static const char *own[] = {"walt disney's ", "disney pixar's ", "disney-pixar's ", "disney/pixar's ", "disney pixar ",
+                              "disney-pixar ", "disney's ", "disney ", "tom clancy's ", "sid meier's ", "clive barker's ",
+                              "bram stoker's ", "peter jackson's ", "james cameron's ", "marvel's "};
+  char low[24];
+  int n = 0;
+  for (const char *c = in; *c && n < (int)sizeof(low) - 1;) {
+    if ((unsigned char)c[0] == 0xE2 && (unsigned char)c[1] == 0x80 && (unsigned char)c[2] == 0x99) { /* apostrophe typographique */
+      low[n++] = 0x27; /* ' */
+      c += 3;
+    } else {
+      low[n++] = (char)tolower((unsigned char)*c++);
+    }
+  }
+  low[n] = 0;
+  for (int k = 0; k < (int)(sizeof(own) / sizeof(own[0])); ++k) {
+    size_t l = strlen(own[k]);
+    if (strncmp(low, own[k], l) != 0) continue;
+    int bytes = 0; /* longueur dans le texte d'origine (l'apostrophe typographique fait 3 octets) */
+    for (size_t m = 0; m < l; ++m) bytes += (unsigned char)in[bytes] == 0xE2 ? 3 : 1;
+    return in[bytes] ? bytes : 0; /* le prefixe seul n'est pas un titre */
+  }
+  return 0;
+}
+
+/* Nom "comparable" : minuscules, lettres et chiffres seulement, sans ce qui est entre () ou [], sans le mot "the",
+ * sans prefixe d'auteur (owner_prefix). */
 static void norm_title(const char *in, char *out, int outsz) {
   int o = 0, depth = 0, wl = 0;
   char word[48];
+  in += owner_prefix(in);
   for (const char *c = in;; ++c) {
     unsigned char ch = (unsigned char)*c;
     if (ch == '(' || ch == '[') { ++depth; ch = ' '; }
@@ -526,13 +579,15 @@ static void ls_entry(const char *val) {
   }
 }
 static void (*ls_on)(const char *val) = ls_entry; /* que faire de chaque lien trouve */
-static void ls_feed(const unsigned char *b, int n) { /* cherche href="..." au fil de l'eau */
-  static const char pat[] = "href=\"";
+static void ls_feed(const unsigned char *b, int n) { /* cherche href="..." (ou "path": "..." sur GitHub) au fil de l'eau */
+  const char *pat = lr_gh ? "\"path\":\"" : "href=\"";
+  int pl = (int)strlen(pat);
   for (int i = 0; i < n; ++i) {
     unsigned char c = b[i];
-    if (ls_state < 6) {
+    if (ls_state < pl && lr_gh && c == ' ') continue; /* JSON compact ou indente : "path":"x" = "path": "x" */
+    if (ls_state < pl) {
       if (c == (unsigned char)pat[ls_state]) ++ls_state;
-      else ls_state = c == 'h' ? 1 : 0;
+      else ls_state = c == (unsigned char)pat[0] ? 1 : 0;
       ls_vl = 0;
     } else if (c == '"') {
       ls_val[ls_vl] = 0;
@@ -578,8 +633,8 @@ static void dl_bg_item(int q, int pass, unsigned char *buf) {
   char url[400], name[320];
   if (pass == 0) { /* seulement si le fichier est deja de la region choisie : sinon la liste du serveur */
     if (!j->file[0] || region_score(j->file) < 12) return;
-    url_enc(j->file, name, sizeof(name));
-    snprintf(url, sizeof(url), "http://thumbnails.libretro.com/%s/%s/%s.png", bg_folder[j->sys], art_dir[art], name);
+    snprintf(name, sizeof(name), "%s.png", j->file);
+    lr_img_url(url, sizeof(url), j->sys, art_dir[art], name, 1);
     if (dl_fetch_save(q, url, buf) == 200) dl_q_set(q, 1); /* sinon : recherche par nom ensuite */
     return;
   }
@@ -590,7 +645,7 @@ static void dl_bg_item(int q, int pass, unsigned char *buf) {
     dl_q_set(q, -1);
     return;
   }
-  snprintf(url, sizeof(url), "http://thumbnails.libretro.com/%s/%s/%s", bg_folder[j->sys], art_dir[art], bgj_href[q]);
+  lr_img_url(url, sizeof(url), j->sys, art_dir[art], bgj_href[q], 0);
   int st = dl_fetch_save(q, url, buf);
   if (st != 200) {
     if (!dl_err && st != 404) dl_err = st;
@@ -670,21 +725,26 @@ static void dl_bg_run(void) {
         if (dl_jobs[QJ(q)].sys == sys && QA(q) == art && dl_q_ok[q] == 0) any = 1;
       if (!any || dl_cancel) continue;
       char url[300];
-      snprintf(url, sizeof(url), "http://thumbnails.libretro.com/%s/%s/", bg_folder[sys], art_dir[art]);
       ls_sys = sys;
       ls_art = art;
-      ls_state = ls_vl = 0;
-      int len = 0;
-      http_sink = ls_feed;
-      int st = http_get_auto(url, &len);
-      http_sink = NULL;
+      int len = 0, st;
+      for (;;) {
+        lr_list_url(url, sizeof(url), sys, art_dir[art]);
+        ls_state = ls_vl = 0;
+        http_sink = ls_feed;
+        st = http_get_auto(url, &len);
+        http_sink = NULL;
+        if (st != 404 || lr_gh) break;
+        lr_gh = 1; /* serveur libretro vide : depots GitHub */
+        log_line("images : serveur libretro sans cette liste (404), images prises sur GitHub (libretro-thumbnails)");
+      }
       char l[320];
       snprintf(l, sizeof(l), "images : liste %s/%s -> code %d (%08X), %d octets", bg_folder[sys], art_dir[art], st, (unsigned)st, len);
       log_line(l);
-      if (st != 200) {
-        if (!dl_err) dl_err = st;
+      if (st != 200) { /* 404 : le serveur n'a pas ce dossier = images introuvables, pas une panne du reseau */
+        if (!dl_err && st != 404) dl_err = st;
         for (int q = 0; q < dl_bg_n; ++q)
-          if (dl_jobs[QJ(q)].sys == sys && QA(q) == art && dl_q_ok[q] == 0) dl_q_set(q, -2);
+          if (dl_jobs[QJ(q)].sys == sys && QA(q) == art && dl_q_ok[q] == 0) dl_q_set(q, st == 404 ? -1 : -2);
       }
     }
   if (!dl_cancel) dl_parallel(1);
@@ -1003,12 +1063,17 @@ static int alt_list_thread(SceSize args, void *argp) {
   (void)args;
   (void)argp;
   char url[300];
-  snprintf(url, sizeof(url), "http://thumbnails.libretro.com/%s/Named_Boxarts/", bg_folder[alt_sys]);
-  ls_state = ls_vl = 0;
+  int len = 0, st;
   ls_on = alt_entry;
-  http_sink = ls_feed;
-  int len = 0, st = http_get_auto(url, &len);
-  http_sink = NULL;
+  for (;;) {
+    lr_list_url(url, sizeof(url), alt_sys, "Named_Boxarts");
+    ls_state = ls_vl = 0;
+    http_sink = ls_feed;
+    st = http_get_auto(url, &len);
+    http_sink = NULL;
+    if (st != 404 || lr_gh) break;
+    lr_gh = 1; /* serveur libretro vide : depots GitHub */
+  }
   ls_on = ls_entry;
   for (int i = 1; i < alt_n; ++i) /* meilleures d'abord (region choisie en tete) */
     for (int k = i; k > 0 && alt_score[k] > alt_score[k - 1]; --k) {
@@ -1032,7 +1097,7 @@ static int alt_get_thread(SceSize args, void *argp) {
   (void)args;
   (void)argp;
   char url[400];
-  snprintf(url, sizeof(url), "http://thumbnails.libretro.com/%s/Named_Boxarts/%s", bg_folder[alt_sys], alt_href[alt_sel]);
+  lr_img_url(url, sizeof(url), alt_sys, "Named_Boxarts", alt_href[alt_sel], 0);
   int len = 0, st = http_get_auto(url, &len), ok = 0;
   if (st == 200 && png_ok(dl_buf, len)) {
     char path[96];

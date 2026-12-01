@@ -26,7 +26,7 @@
 #define UPD_TOOL_ID "ARPL00002"      /* Area Play Updater */
 #define UPD_HANDOFF 0.55f            /* part de la barre faite par Area Play (telechargement) ; l'Updater continue */
 #define UPD_APP_DIR "ux0:app/" VF_TITLE_ID
-#define UPD_MAX_FILES 48
+#define UPD_MAX_FILES 256 /* 1.1 et avant : 48 (une mise a jour depuis la 1.1 doit rester sous 48 fichiers) */
 #define UPD_MAX_SIZE (12 << 20)
 
 enum { UPD_IDLE, UPD_CHECKING, UPD_UPTODATE, UPD_AVAILABLE, UPD_ERROR, UPD_DOWNLOADING, UPD_INSTALLED, UPD_FAILED };
@@ -739,6 +739,25 @@ static void tool_rmtree(const char *dir) {
 }
 
 static volatile int tool_state; /* 0 rien a faire, 1 installe, 2 mis a jour, -1 echec */
+/* Charge l'installateur du systeme (promoter). Il s'appuie sur la bibliotheque d'interface (PAF) : chargee avant,
+ * avec son tas, une seule fois. Aussi pour desinstaller un jeu (Stockage). */
+static int promoter_load(void) {
+  static int paf;
+  if (!paf) {
+    static uint32_t opt[0x100];
+    uint32_t paf_args[5] = {0x400000, 0xEA60, 0x40000, 0, 0};
+    memset(opt, 0, sizeof(opt));
+    opt[1] = (uint32_t)&opt[0];
+    int r = sceSysmoduleLoadModuleInternalWithArg(SCE_SYSMODULE_INTERNAL_PAF, sizeof(paf_args), paf_args,
+                                                  (SceSysmoduleOpt *)opt);
+    char l[64];
+    snprintf(l, sizeof(l), "installateur : module PAF %08X", (unsigned)r);
+    log_line(l);
+    paf = 1;
+  }
+  return sceSysmoduleLoadModuleInternal(SCE_SYSMODULE_INTERNAL_PROMOTER_UTIL);
+}
+
 static int tool_thread(SceSize args, void *argp) {
   (void)args;
   (void)argp;
@@ -779,16 +798,7 @@ static int tool_thread(SceSize args, void *argp) {
 #define TOOL_LOG(...)                         do {                                          snprintf(l, sizeof(l), __VA_ARGS__);        log_line(l);                              } while (0)
   TOOL_LOG("updater : fichiers copies dans " TOOL_TMP " %s", ok ? "ok" : "ECHEC");
   if (ok) {
-    { /* l'installateur s'appuie sur la bibliotheque d'interface du systeme (PAF) : chargee avant, avec son tas */
-      static uint32_t opt[0x100];
-      uint32_t paf_args[5] = {0x400000, 0xEA60, 0x40000, 0, 0};
-      memset(opt, 0, sizeof(opt));
-      opt[1] = (uint32_t)&opt[0];
-      r = sceSysmoduleLoadModuleInternalWithArg(SCE_SYSMODULE_INTERNAL_PAF, sizeof(paf_args), paf_args,
-                                                (SceSysmoduleOpt *)opt);
-      TOOL_LOG("updater : module PAF %08X", (unsigned)r);
-    }
-    r = sceSysmoduleLoadModuleInternal(SCE_SYSMODULE_INTERNAL_PROMOTER_UTIL);
+    r = promoter_load();
     TOOL_LOG("updater : module d'installation %08X", (unsigned)r);
     int inited = 0;
     if (r >= 0) {

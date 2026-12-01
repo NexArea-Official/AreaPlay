@@ -447,6 +447,7 @@ static void draw_view_list(Game **list, int n, int sel, const char *button) {
       draw_text(ST_REG, (int)cx2 + 24, (int)ly, FS_SMALL, fade(T.text_soft, ha), "Favori");
       ly += 31;
     }
+    if (draw_save_state((Game *)hero, cx2, ly, ha)) ly += 31; /* sauvegarde a jour ou non */
     char ct[160];
     if (coll_text(hero, ct, sizeof(ct))) { /* collections du jeu, sur 2 lignes au plus */
       draw_set_icon(19, cx2 + 8, ly - 5, fade(T.muted, ha));

@@ -51,7 +51,14 @@ static void draw_letter_bar(Game **list, int n, int sel) {
   }
 }
 
+static int svp_check(Game *g); /* vf_sauvegardes_jeux.c : sauvegarde plus recente dans le Partage ? */
+static void try_launch_now(Game *g);
+static int sv_auto_wait(void);
 static void try_launch(Game *g) {
+  if (sv_auto_wait()) return; /* copie automatique en cours : on ne quitte pas au milieu */
+  if (!svp_check(g)) try_launch_now(g);
+}
+static void try_launch_now(Game *g) {
   char err[96];
   session_begin(g->id);
   if (launch_game(g, err, sizeof(err)) == 0) {
@@ -86,16 +93,18 @@ static void draw_info(void) {
   fit_text(ST_SEMI, FS_SECTION, g->name, (int)tw, buf, sizeof(buf));
   draw_text(ST_SEMI, (int)tx, (int)y + 50, FS_SECTION, T.text, buf);
   draw_text(ST_REG, (int)tx, (int)y + 76, FS_SMALL, T.acc_text, kind_name(g->kind));
-  if (coll_text(g, val, sizeof(val)) || g->fav) { /* collections (et favori) sur la fiche */
+  if (coll_text(g, val, sizeof(val)) || g->fav) { /* favori et collections a droite du systeme (sinon la sauvegarde touche Lancements) */
     char ct[160];
     coll_text(g, ct, sizeof(ct));
     snprintf(buf, sizeof(buf), "%s%s%s", g->fav ? L("Favori") : "", g->fav && ct[0] ? "  ·  " : "", ct);
+    float cx = tx + text_w(ST_REG, FS_SMALL, kind_name(g->kind)) + 18;
     int ix = g->fav ? 22 : 0; /* coeur devant « Favori » ; collections seules : pas d'icone */
-    if (g->fav) draw_heart_ex(tx + 7, y + 94, 14, T.acc, 0);
+    if (g->fav) draw_heart_ex(cx + 7, y + 70, 14, T.acc, 0);
     char cut[160];
-    fit_text(ST_REG, FS_SMALL, buf, (int)tw - ix, cut, sizeof(cut));
-    draw_text(ST_REG, (int)tx + ix, (int)y + 100, FS_SMALL, T.text_soft, cut);
+    fit_text(ST_REG, FS_SMALL, buf, (int)(tx + tw - cx) - ix, cut, sizeof(cut));
+    draw_text(ST_REG, (int)cx + ix, (int)y + 76, FS_SMALL, T.text_soft, cut);
   }
+  draw_save_state((Game *)g, tx, y + 106, 1.0f); /* sauvegarde */
   const Stat *st = stat_find(g->id, 0);
   unsigned launches = st ? st->launches : 0, total = st ? st->total : 0, first = st ? st->first : 0;
   const char *lab[6] = {"Lancements", "Temps de jeu (estimé)", "Durée moyenne", "Dernière partie",
@@ -475,7 +484,7 @@ static void draw_coll_menu(void) {
 static int hidden_count(void) {
   int c = 0;
   for (int i = 0; i < app_n; ++i)
-    if (all_apps[i].hidden) ++c;
+    if (all_apps[i].hidden == 1) ++c; /* 2 = bulle relais, pas un jeu masque */
   return c;
 }
 
@@ -501,22 +510,25 @@ static void draw_menu(void) {
   draw_text(ST_REG, (int)x + 46, (int)iy + 46, FS_SMALL, T.text_soft, kind_name(g->kind));
   {
     char ct[160], cut[96];
-    if (coll_text(g, ct, sizeof(ct))) {
+    int hc = coll_text(g, ct, sizeof(ct));
+    if (hc) {
       draw_set_icon(19, x + 31, iy + 64, T.muted);
       fit_text(ST_REG, FS_SMALL, ct, 176, cut, sizeof(cut));
       draw_text(ST_REG, (int)x + 46, (int)iy + 69, FS_SMALL, T.text_soft, cut);
     }
+    draw_save_state((Game *)g, x + 23, hc ? iy + 92 : iy + 69, 1.0f); /* sauvegarde, sous les autres infos */
   }
   fill_rect(x + 246, y + 24, 1, h - 48, T.card_border);
 
   /* colonne de droite : les options */
   static const char *items[MI_COUNT] = {"Jouer", "Favori", "Collections", "Catégorie", "Renommer...",
-                                        "Choisir la jaquette...", "Autre version de la jaquette...", "Choisir le fond...",
-                                        "Télécharger jaquette et fond", "Masquer ce jeu", "Fermer"};
-  static const int icons[MI_COUNT] = {13, -1, 19, 16, ICO_ID, 0, ICO_DOWNLOAD, ICO_BACKDROP, 10, 6, 14};
+                                        "Jaquette et fond...", "Autre version de la jaquette...",
+                                        "Télécharger jaquette et fond", "Sauvegardes...", "Masquer ce jeu"};
+  static const int icons[MI_COUNT] = {13, -1, 19, 16, ICO_ID, 0, ICO_DOWNLOAD, 10, ICO_BACKDROP, 6};
   float ox = x + 268, ow = w - 268 - 24;
-  for (int i = 0; i < MI_COUNT; ++i) {
-    float ry = y + 18 + i * 37, rh = 32;
+  for (int i = 0, row = 0; i < MI_COUNT; ++i) {
+    if (!menu_has(i)) continue;
+    float ry = y + 18 + row++ * 37, rh = 32;
     int sel = i == menu_sel;
     if (sel) glow(ox, ry, ow, rh, 12, 1.0f, 1.0f);
     round_card(ox, ry, ow, rh, 12, sel ? T.sel_fill : with_alpha(T.bg, 120), sel ? T.acc : T.card_border, 1.0f);
@@ -560,14 +572,14 @@ static int hid_n;
 static void hidden_refresh(void) {
   hid_n = 0;
   for (int i = 0; i < app_n; ++i)
-    if (all_apps[i].hidden) hid_list[hid_n++] = &all_apps[i];
+    if (all_apps[i].hidden == 1) hid_list[hid_n++] = &all_apps[i];
   if (hid_sel >= hid_n) hid_sel = hid_n > 0 ? hid_n - 1 : 0;
 }
 
 static void unhide_all(void) {
   for (int i = 0; i < app_n; ++i) {
     Game *g = &all_apps[i];
-    if (!g->hidden) continue;
+    if (g->hidden != 1) continue;
     char key[24];
     snprintf(key, sizeof(key), "hide:%s", g->id);
     custom_set(key, NULL);
@@ -863,3 +875,67 @@ static void draw_splash(const char *msg) { /* msg NULL : garde le dernier messag
   vita2d_swap_buffers();
 }
 
+/* ---- Aide "Area Play Launcher" : des ISO PSP sont la mais pas de bulle de lancement ----
+ * Au demarrage jusqu'a "Fermer" (X) ; "Me le rappeler" (O) la remontre au prochain demarrage.
+ * Aussi dans Reglages > Systeme > Aides (aide_open = 2 : O ferme seulement).
+ * 1.3 : Area Play creera la bulle lui-meme a partir d'une bulle ABM. */
+#define AIDE_LAUNCHER_FLAG DATA_DIR "/aide_launcher_vue.txt"
+static int aide_open, aide_checked;
+static float g_intro; /* main.c : ecran de demarrage */
+
+static int aide_iso_present(void) {
+  static const char *parts[] = {"ux0:", "ur0:", "uma0:", "imc0:", "xmc0:"};
+  for (int p = 0; p < LEN(parts); ++p) {
+    char dir[32];
+    snprintf(dir, sizeof(dir), "%spspemu/ISO", parts[p]);
+    SceUID d = sceIoDopen(dir);
+    if (d < 0) continue;
+    SceIoDirent ent;
+    int found = 0;
+    while (!found) {
+      memset(&ent, 0, sizeof(ent));
+      if (sceIoDread(d, &ent) <= 0) break;
+      found = ent.d_name[0] != '.' && !SCE_S_ISDIR(ent.d_stat.st_mode) && is_disc_name(ent.d_name);
+    }
+    sceIoDclose(d);
+    if (found) return 1;
+  }
+  return 0;
+}
+
+/* Appele a chaque image : une fois l'appli ouverte, regarde une seule fois s'il faut l'aide. */
+static void aide_check(void) {
+  if (aide_checked || g_intro > 0.0f) return;
+  aide_checked = 1;
+  if (file_exists(AIDE_LAUNCHER_FLAG) || adr_relay_id()[0] || !aide_iso_present()) return;
+  aide_open = 1;
+}
+
+static void aide_input(unsigned pressed) {
+  if (aide_open == 2) { /* ouverte depuis les reglages */
+    if (pressed & (SCE_CTRL_CROSS | SCE_CTRL_CIRCLE)) aide_open = 0;
+    return;
+  }
+  if (pressed & SCE_CTRL_CIRCLE) aide_open = 0; /* me le rappeler : rien d'ecrit */
+  if (!(pressed & SCE_CTRL_CROSS)) return;
+  aide_open = 0;
+  SceUID f = sceIoOpen(AIDE_LAUNCHER_FLAG, SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0777);
+  if (f >= 0) sceIoClose(f);
+}
+
+static void aide_draw(void) {
+  float w = 760, h = 380, x = (SCREEN_W - w) / 2, y = 82;
+  modal_panel(x, y, w, h, 200);
+  draw_text(ST_SEMI, (int)x + 28, (int)y + 52, FS_SECTION, T.text, L("Jeux PSP sans bulle"));
+  int ty = (int)y + 92;
+  ty += 26 * draw_wrapped(ST_REG, (int)x + 28, ty, FS_BODY, (int)w - 56, 3, 26, T.text_soft,
+                          "Pour lancer vos ISO PSP sans bulle, Area Play a besoin d'une bulle de lancement :");
+  static const char *steps[] = {"1. Dans Adrenaline Bubble Manager, créez une bulle pour n'importe quel jeu",
+                                "2. Renommez-la « Area Play Launcher »",
+                                "3. Réglages > Bibliothèque > Scanner la bibliothèque"};
+  ty += 12;
+  for (int i = 0; i < 3; ++i) ty += 26 * draw_wrapped(ST_REG, (int)x + 28, ty, FS_BODY, (int)w - 56, 2, 26, T.acc_text, steps[i]) + 8;
+  if (adr_relay_id()[0]) /* deja faite */
+    draw_text(ST_SEMI, (int)x + 28, ty + 14, FS_BODY, C(60, 190, 90, 255), L("Bulle de lancement trouvée"));
+  draw_hints((int)x + 28, (int)(y + h - 20), FS_SMALL, T.muted, aide_open == 2 ? "O Fermer" : "X Fermer;O Me le rappeler");
+}

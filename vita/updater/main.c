@@ -41,7 +41,7 @@
 #define UPD_DIR AP_DATA "/update"
 #define READY UPD_DIR "/pret.txt"
 #define RUNNING UPD_DIR "/pret_en_cours.txt" /* renomme au demarrage : un plantage ne relance pas en boucle */
-#define MAX_FILES 48
+#define MAX_FILES 256 /* 1.0 : 48 */
 
 static struct {
   char path[64];

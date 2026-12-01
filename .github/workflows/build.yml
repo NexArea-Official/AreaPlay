@@ -15,7 +15,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build
         run: |
-          cmake -S vita -B vita/build -DCMAKE_TOOLCHAIN_FILE="$VITASDK/share/vita.toolchain.cmake"
+          T="$VITASDK/share/vita.toolchain.cmake"
+          # Updater et plugin d'abord : Area Play les met dans son VPK
+          cmake -S vita/updater -B vita/updater/build -DCMAKE_TOOLCHAIN_FILE="$T"
+          cmake --build vita/updater/build
+          cmake -S vita/plugin/areaplay_return -B vita/plugin/areaplay_return/build -DCMAKE_TOOLCHAIN_FILE="$T"
+          cmake --build vita/plugin/areaplay_return/build
+          cmake -S vita -B vita/build -DCMAKE_TOOLCHAIN_FILE="$T"
           cmake --build vita/build
       - uses: actions/upload-artifact@v4
         with:

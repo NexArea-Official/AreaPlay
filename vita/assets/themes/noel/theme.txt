@@ -1,8 +1,8 @@
 # Area Play - theme Noel (format : voir THEMES.md)
 nom=Noël
 nom_en=Christmas
-description=Neige, houx et guirlande pour les fêtes.
-description_en=Snow, holly and lights for the holidays.
+description=Noël arrive ! Le père Noël passe devant la lune.
+description_en=Christmas is coming! Santa flies across the moon.
 proposer=1
 periode=12-01,01-06
 accent=4
@@ -21,7 +21,7 @@ degrade_haut=#1A3A62
 degrade_bas=#102C34
 titre=#E8B960
 
-fond_ecran=hiver1.jpg
+fond_ecran=noel_lune.jpg
 fond_sombre_bas=1
 sons=clochettes
 bouton_lumineux=1
@@ -33,3 +33,9 @@ deco_menu=deco/houx.png
 deco_bouton=deco/houx.png
 icones=deco/icone_sapin.png deco/icone_cadeau.png deco/icone_flocon.png
 effet=neige 90
+# traineau : 4 images (galop des rennes), trajet devant la lune du fond (points de l'ecran), depart de la trainee
+# doree (pixels de l'image), attente entre deux passages (secondes). Images : publication/themes/sources/noel_lune/traineau.py
+effet=traineau 1 258 deco/traineau1.png deco/traineau2.png deco/traineau3.png deco/traineau4.png
+trajet=-160,279 740,-81
+trainee=11.7,115.2
+attente=25-50
