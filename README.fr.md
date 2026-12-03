@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.png" width="150" alt="Logo Area Play">
+  <img src="docs/logo-vita.png" width="150" alt="Logo Area Play">
 </p>
 
 <h1 align="center">Area Play</h1>
