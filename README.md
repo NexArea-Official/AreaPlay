@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/Md9srT3uzi8">▶ What's new in 1.3 (video)</a> ·
   <a href="https://youtu.be/WNm3kU46JUY">▶ Watch the trailer</a> ·
   <a href="../../releases/latest">⬇ Download</a> ·
   <a href="README.fr.md">Version française</a>
