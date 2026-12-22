@@ -60,6 +60,54 @@ It is an app launched from its bubble, on top of LiveArea: nothing is replaced o
   </tr>
 </table>
 
+<h3 align="center">New in 1.3</h3>
+<table>
+  <tr>
+    <td><img src="docs/screenshots/16_vitrine.png" alt="Showcase view"></td>
+    <td><img src="docs/screenshots/17_steamgriddb.png" alt="Your art from SteamGridDB"></td>
+    <td><img src="docs/screenshots/18_carrousel_systemes.png" alt="Systems carousel"></td>
+  </tr>
+  <tr>
+    <td align="center">Showcase view</td>
+    <td align="center">Your art from SteamGridDB</td>
+    <td align="center">Systems carousel</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/19_mes_stats.png" alt="My stats"></td>
+    <td><img src="docs/screenshots/20_trophees.png" alt="Trophies"></td>
+    <td><img src="docs/screenshots/21_bilan.png" alt="Year in review"></td>
+  </tr>
+  <tr>
+    <td align="center">My stats</td>
+    <td align="center">Trophies</td>
+    <td align="center">Year in review</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/22_transfert_jeux.png" alt="Game transfer"></td>
+    <td><img src="docs/screenshots/23_transfert_reception.png" alt="Receiving a game"></td>
+    <td><img src="docs/screenshots/24_supprimer_jeu.png" alt="Delete a game (SELECT)"></td>
+  </tr>
+  <tr>
+    <td align="center">Game transfer</td>
+    <td align="center">Receiving a game</td>
+    <td align="center">Delete a game (SELECT)</td>
+  </tr>
+</table>
+
+<h3 align="center">New in 1.2</h3>
+<table>
+  <tr>
+    <td><img src="docs/screenshots/25_sauvegardes.png" alt="Save backups"></td>
+    <td><img src="docs/screenshots/26_stockage.png" alt="Storage"></td>
+    <td><img src="docs/screenshots/27_theme_noel.png" alt="Christmas theme"></td>
+  </tr>
+  <tr>
+    <td align="center">Save backups</td>
+    <td align="center">Storage</td>
+    <td align="center">Christmas theme</td>
+  </tr>
+</table>
+
 <h3 align="center">New in 1.1</h3>
 <table>
   <tr>

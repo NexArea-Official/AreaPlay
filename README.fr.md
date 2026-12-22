@@ -60,6 +60,54 @@ C'est une appli qu'on lance depuis sa bulle, par-dessus le LiveArea : rien n'est
   </tr>
 </table>
 
+<h3 align="center">Nouveautés de la 1.3</h3>
+<table>
+  <tr>
+    <td><img src="docs/screenshots/16_vitrine.png" alt="Vue Vitrine"></td>
+    <td><img src="docs/screenshots/17_steamgriddb.png" alt="Vos images SteamGridDB"></td>
+    <td><img src="docs/screenshots/18_carrousel_systemes.png" alt="Carrousel des systèmes"></td>
+  </tr>
+  <tr>
+    <td align="center">Vue Vitrine</td>
+    <td align="center">Vos images SteamGridDB</td>
+    <td align="center">Carrousel des systèmes</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/19_mes_stats.png" alt="Mes stats"></td>
+    <td><img src="docs/screenshots/20_trophees.png" alt="Trophées"></td>
+    <td><img src="docs/screenshots/21_bilan.png" alt="Bilan de l'année"></td>
+  </tr>
+  <tr>
+    <td align="center">Mes stats</td>
+    <td align="center">Trophées</td>
+    <td align="center">Bilan de l'année</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/22_transfert_jeux.png" alt="Transfert de jeux"></td>
+    <td><img src="docs/screenshots/23_transfert_reception.png" alt="Réception d'un jeu"></td>
+    <td><img src="docs/screenshots/24_supprimer_jeu.png" alt="Supprimer un jeu (SELECT)"></td>
+  </tr>
+  <tr>
+    <td align="center">Transfert de jeux</td>
+    <td align="center">Réception d'un jeu</td>
+    <td align="center">Supprimer un jeu (SELECT)</td>
+  </tr>
+</table>
+
+<h3 align="center">Nouveautés de la 1.2</h3>
+<table>
+  <tr>
+    <td><img src="docs/screenshots/25_sauvegardes.png" alt="Sauvegardes"></td>
+    <td><img src="docs/screenshots/26_stockage.png" alt="Stockage"></td>
+    <td><img src="docs/screenshots/27_theme_noel.png" alt="Thème de Noël"></td>
+  </tr>
+  <tr>
+    <td align="center">Sauvegardes</td>
+    <td align="center">Stockage</td>
+    <td align="center">Thème de Noël</td>
+  </tr>
+</table>
+
 <h3 align="center">Nouveautés de la 1.1</h3>
 <table>
   <tr>
