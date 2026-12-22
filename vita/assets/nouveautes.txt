@@ -5,6 +5,24 @@
 # Les lignes qui commencent par # sont ignorées. Ce fichier est livré avec l'appli (et avec chaque mise à jour) ;
 # publication/preparer_maj.py y reprend les lignes de la nouvelle version pour latest.txt.
 
+= 1.3
+fr: Vue Vitrine avec les images de SteamGridDB
+fr: Systèmes en carrousel, cadre des tuiles au choix
+fr: Mes stats, trophées et bilan de l'année
+fr: Transfert de jeux entre appareils Area Play
+fr: Bulle « Area Play Launcher » créée toute seule
+fr: Espagnol, allemand, italien et portugais
+fr: Suppression d'un jeu depuis SELECT
+fr: Une icône pour chaque réglage
+en: Showcase view with SteamGridDB images
+en: Systems as a carousel, optional tile frame
+en: My stats, trophies and year in review
+en: Game transfer between Area Play devices
+en: "Area Play Launcher" bubble created by itself
+en: Spanish, German, Italian and Portuguese
+en: Delete a game from SELECT
+en: One icon for each setting
+
 = 1.2
 fr: Sauvegardes (Réglages > Bibliothèque ou SELECT) : copies PSP, PS1, PS Vita et RetroArch, restitution en un geste
 fr: Copie automatique de la sauvegarde au retour d'un jeu

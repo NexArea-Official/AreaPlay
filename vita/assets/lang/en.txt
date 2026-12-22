@@ -1020,6 +1020,8 @@ Police Inter de Rasmus Andersson (SIL Open Font License 1.1)
 Inter font by Rasmus Andersson (SIL Open Font License 1.1)
 Jaquettes : hexflow-covers (jimbob4000) et libretro-thumbnails
 Covers: hexflow-covers (jimbob4000) and libretro-thumbnails
+Images de la Vitrine : SteamGridDB (steamgriddb.com)
+Showcase images: SteamGridDB (steamgriddb.com)
 Inspiré de RetroFlow et HexFlow (aucun code repris)
 Inspired by RetroFlow and HexFlow (no code reused)
 Catalogue
@@ -1216,8 +1218,8 @@ Reçus : %d fichier
 Received: %d file
 O Arrêter le transfert
 O Stop the transfer
-État, adresse IP, test de connexion, transfert Wi-Fi
-Status, IP address, connection test, Wi-Fi transfer
+État, adresse IP, test de connexion, transfert Wi-Fi, transfert de jeux
+Status, IP address, connection test, Wi-Fi transfer, game transfer
 Jaquettes, fonds d'écran, icônes, jeux rétro et jeux PSP.
 Covers, wallpapers, icons, retro games and PSP games.
 Area Play Updater installé
@@ -1460,8 +1462,8 @@ Pour lancer vos ISO PSP sans bulle, Area Play a besoin d'une bulle de lancement 
 To launch your PSP ISOs without a bubble, Area Play needs a launcher bubble:
 1. Dans Adrenaline Bubble Manager, créez une bulle pour n'importe quel jeu
 1. In Adrenaline Bubble Manager, create a bubble for any game
-2. Renommez-la « Area Play Launcher »
-2. Rename it "Area Play Launcher"
+2. Relancez Area Play : il crée la bulle « Area Play Launcher » tout seul
+2. Restart Area Play: it creates the "Area Play Launcher" bubble by itself
 3. Réglages > Bibliothèque > Scanner la bibliothèque
 3. Settings > Library > Scan library
 X Fermer;O Me le rappeler
@@ -1501,3 +1503,616 @@ Downloading update %s
 
 Préparation de l'installation...
 Preparing the installation...
+
+# ---- Transfert de jeux ----
+Transfert de jeux
+Game Transfer
+
+Déjà installé : supprime-le d'abord pour le remplacer
+Already installed: delete it first to replace it
+
+Système non pris en charge ici
+System not supported here
+
+Jeu Vita incomplet (sce_sys/package/head.bin manquant)
+Incomplete Vita game (sce_sys/package/head.bin missing)
+
+Installation impossible (%08X)
+Installation failed (%08X)
+
+Pas de réponse de %s
+No answer from %s
+
+Liste des fichiers impossible
+Could not get the file list
+
+Lecture impossible : %s
+Cannot read: %s
+
+Connexion perdue
+Connection lost
+
+Refusé par l'autre appareil
+Refused by the other device
+
+Fichier introuvable sur l'autre appareil
+File not found on the other device
+
+Installation impossible sur l'autre appareil
+Installation failed on the other device
+
+Mémoire insuffisante
+Not enough memory
+
+Transfert arrêté
+Transfer stopped
+
+%d jeux envoyés
+%d games sent
+
+%d jeu envoyé
+%d game sent
+
+%d jeux reçus
+%d games received
+
+%d jeu reçu
+%d game received
+
+Transfert impossible
+Transfer impossible
+
+Jeu Vita : seulement vers une autre Vita
+Vita game: only to another Vita
+
+%s : pas d'émulateur sur %s
+%s: no emulator on %s
+
+cette console
+this console
+
+moins d'une minute
+less than a minute
+
+environ %d min
+about %d min
+
+Réception : %s · %d %%
+Receiving: %s · %d %%
+
+Choisis l'autre appareil. Il doit avoir Area Play ouvert sur ce même écran (Réglages › Réseau › Transfert de jeux).
+Choose the other device. It must have Area Play open on this same screen (Settings › Network › Game Transfer).
+
+Saisir une adresse
+Enter an address
+
+Si l'appareil n'apparaît pas
+If the device doesn't show up
+
+Connexion...
+Connecting...
+
+Préparation de la liste des jeux...
+Preparing the game list...
+
+Recherche des appareils sur le Wi-Fi...
+Looking for devices on the Wi-Fi...
+
+Les deux appareils doivent être sur le même Wi-Fi. Fonctionne dans tous les sens, entre Vita et Android.
+Both devices must be on the same Wi-Fi. Works in every direction, between Vita and Android.
+
+Ce qui passe : jeux rétro, jeux PSP et PS1 (ISO, CSO, EBOOT, même lancés par une bulle), jeux Vita seulement d'une Vita à une autre.
+What can go: retro games, PSP and PS1 games (ISO, CSO, EBOOT, even when launched from a bubble), Vita games only from one Vita to another.
+
+X Se connecter;T Saisir une adresse;O Retour
+X Connect;T Enter an address;O Back
+
+Connecté à %s
+Connected to %s
+
+Espace libre : ici %s · là-bas %s
+Free space: here %s · there %s
+
+Tous
+All
+
+L / R : console
+L / R: console
+
+Sur %s
+On %s
+
+Cette console
+This console
+
+Préparation...
+Preparing...
+
+Déjà là-bas
+Already there
+
+Cocher
+Check
+
+Recevoir
+Receive
+
+Envoyer
+Send
+
+Gauche / droite : liste
+Left / right: list
+
+Envoyer %d jeux vers %s ?
+Send %d games to %s?
+
+Envoyer %d jeu vers %s ?
+Send %d game to %s?
+
+Recevoir %d jeux de %s ?
+Receive %d games from %s?
+
+Recevoir %d jeu de %s ?
+Receive %d game from %s?
+
+Taille
+Size
+
+De
+From
+
+Vers
+To
+
+Temps estimé
+Estimated time
+
+Espace libre après
+Free space after
+
+X Lancer le transfert;O Annuler
+X Start the transfer;O Cancel
+
+Déjà sur %s
+Already on %s
+
+Remplacer le jeu qui y est déjà, ou le passer ?
+Replace the game that's already there, or skip it?
+
+X Remplacer;S Passer;T Passer tous;O Annuler
+X Replace;S Skip;T Skip all;O Cancel
+
+Envoi vers %s
+Sending to %s
+
+Réception depuis %s
+Receiving from %s
+
+Jeu %d sur %d
+Game %d of %d
+
+arrêt...
+stopping...
+
+Jeu Vita : installé par la console une fois tous les fichiers arrivés.
+Vita game: installed by the console once all files have arrived.
+
+T Continuer en arrière-plan;O Arrêter
+T Continue in the background;O Stop
+Stats
+Stats
+MES STATS
+MY STATS
+Détails
+Details
+%d min
+%d min
+%d h %02d
+%d h %02d
+%d h
+%d h
+1 jour
+1 day
+%d jours
+%d days
+Tous les paliers atteints
+All tiers reached
+Passionné
+Enthusiast
+%d h de jeu
+%d h played
+Fan absolu
+Superfan
+%d h sur %s
+%d h on %s
+1 h sur un jeu
+1 h on one game
+Collectionneur
+Collector
+%d jeu lancé
+%d game played
+%d jeux lancés
+%d games played
+Régulier
+Regular
+%d jours d'affilée
+%d days in a row
+Rétro-voyageur
+Retro traveller
+1 console
+1 console
+%d consoles
+%d consoles
+Marathonien
+Marathoner
+Session de %s
+%s session
+Prochain : %d h
+Next: %d h
+Prochain : %d jeux
+Next: %d games
+Prochain : %d jours
+Next: %d days
+Prochain : %d consoles
+Next: %d consoles
+Prochain : %s
+Next: %s
+Tous
+All
+Temps
+Time
+Collection
+Collection
+Régularité
+Consistency
+Moments
+Moments
+1 mois
+1 month
+%d mois
+%d months
+1 an
+1 year
+%d ans
+%d years
+1 fête
+1 holiday
+%d fêtes
+%d holidays
+prochain : %s
+next: %s
+Temps de jeu au total
+Total play time
+Temps sur un seul jeu
+Time on a single game
+record %s
+record %s
+Plus longue session
+Longest session
+Journée de folie
+Crazy day
+Temps joué en une seule journée
+Time played in a single day
+%d jeux
+%d games
+Jeux lancés
+Games played
+Consoles jouées
+Consoles played
+Fan de console
+Console fan
+Temps sur une seule console
+Time on a single console
+Touche-à-tout
+Jack of all trades
+Jeux joués plus d'une heure
+Games played over an hour
+Jours d'affilée
+Days in a row
+Fidèle
+Loyal
+Jours de jeu au total
+Total days played
+%d parties
+%d sessions
+Noctambule
+Night owl
+Parties lancées entre minuit et 5 h
+Sessions started between midnight and 5 am
+Lève-tôt
+Early bird
+Parties lancées entre 5 h et 8 h
+Sessions started between 5 and 8 am
+Week-end
+Weekend
+Temps de jeu le week-end
+Play time on weekends
+%d jeux retrouvés
+%d games rediscovered
+Archéologue
+Archaeologist
+Relancer un jeu oublié depuis 6 mois
+Replay a game forgotten for 6 months
+Vétéran
+Veteran
+Ancienneté (depuis la première partie)
+Seniority (since the first session)
+Jour de fête
+Holiday
+Jouer à Noël, au Nouvel An, à Pâques ou à Halloween
+Play on Christmas, New Year's Day, Easter or Halloween
+Platine
+Platinum
+Or
+Gold
+Argent
+Silver
+Bronze
+Bronze
+RÉSUMÉ
+SUMMARY
+CLASSEMENTS
+RANKINGS
+PALIERS
+TIERS
+HABITUDES
+HABITS
+TU L'AS OUBLIÉ ?
+FORGOTTEN IT?
+BILAN
+YEAR IN REVIEW
+Mes stats
+My stats
+Temps de jeu
+Play time
+Série · record %d
+Streak · record %d
+Parties · %s en moy.
+Sessions · %s avg.
+Parties
+Sessions
+Aucune partie pour l'instant
+No session yet
+Consoles les plus jouées
+Most played consoles
+X : tous les trophées
+X: all trophies
+le matin
+in the morning
+l'après-midi
+in the afternoon
+le soir
+in the evening
+la nuit
+at night
+Pas encore de partie notée
+No recorded session yet
+Tu joues surtout
+You mostly play
+Matin
+Morning
+Après-midi
+Afternoon
+Soir
+Evening
+Nuit
+Night
+Dimanche
+Sunday
+Lundi
+Monday
+Mardi
+Tuesday
+Mercredi
+Wednesday
+Jeudi
+Thursday
+Vendredi
+Friday
+Samedi
+Saturday
+Jour préféré
+Favourite day
+Record d'affilée
+Best streak
+Partie moyenne
+Average session
+%s t'attend
+%s is waiting for you
+%s de jeu, plus lancé depuis %d jours.
+%s played, not launched for %d days.
+Relancer
+Play again
+Ton année de jeu est prête
+Your year in games is ready
+Ton jeu de l'année, ton podium et plus encore
+Your game of the year, your podium and more
+Voir le bilan
+See my year
+Trophées
+Trophies
+Paliers atteints
+Tiers reached
+C Famille
+C Category
+À débloquer
+Locked
+Bronze, argent puis or au fil des paliers · Platine : le dernier palier
+Bronze, silver then gold as you go · Platinum: the last tier
+TON ANNÉE SUR AREA PLAY
+YOUR YEAR ON AREA PLAY
+Prêt à revivre tes meilleurs moments ?
+Ready to relive your best moments?
+CETTE ANNÉE, TU AS JOUÉ
+THIS YEAR, YOU PLAYED
+soit 1 jour complet
+that's 1 full day
+soit %d jours complets
+that's %d full days
+TON JEU DE L'ANNÉE
+YOUR GAME OF THE YEAR
+%s · ta 1re place de l'année
+%s · your number one this year
+TA CONSOLE DE L'ANNÉE
+YOUR CONSOLE OF THE YEAR
+%s sur %s de jeu cette année
+%s out of %s played this year
+TA PLUS LONGUE SESSION
+YOUR LONGEST SESSION
+janvier
+January
+février
+February
+mars
+March
+avril
+April
+mai
+May
+juin
+June
+juillet
+July
+août
+August
+septembre
+September
+octobre
+October
+novembre
+November
+décembre
+December
+%s, de %s à %s
+%s, from %s to %s
+TON TOP %d
+YOUR TOP %d
+%d, C'ÉTAIT
+%d WAS
+Une sacrée année !
+What a year!
+Merci d'avoir joué avec Area Play. Rendez-vous en %d !
+Thanks for playing with Area Play. See you in %d!
+Tu retrouves ce bilan dans Stats
+You can find this review in Stats
+L Précédent;X Fermer
+L Previous;X Close
+X Fermer
+X Close
+L Précédent;X Suivant;O Fermer
+L Previous;X Next;O Close
+X Suivant;O Fermer
+X Next;O Close
+Bulle « Area Play Launcher » installée : vos ISO PSP sont prêts
+"Area Play Launcher" bubble installed: your PSP ISOs are ready
+Bulle de lancement : installation impossible (voir log.txt)
+Launcher bubble: installation failed (see log.txt)
+Transfert en cours : garde cet écran ouvert jusqu'à la fin
+Transfer in progress: keep this screen open until it ends
+Réception d'un jeu
+Receiving a game
+Envoi d'un jeu vers l'autre appareil
+Sending a game to the other device
+%s reçus
+%s received
+Le transfert se commande depuis l'autre appareil. Garde cet écran ouvert jusqu'à la fin.
+The transfer is controlled from the other device. Keep this screen open until it ends.
+Le transfert se commande depuis l'autre appareil.
+The transfer is controlled from the other device.
+Ne peut pas être fermée : elle se fermera seule à la fin du transfert.
+Can't be closed: it will close by itself when the transfer ends.
+Jeux reçus : Réglages › Scanner la bibliothèque pour les voir
+Games received: Settings › Scan library to see them
+Reçu à l'instant : scanne la bibliothèque pour pouvoir l'envoyer
+Just received: scan the library to be able to send it
+L'autre appareil a quitté le transfert
+The other device left the transfer
+Des jeux ont été reçus
+Games were received
+Scanner la bibliothèque maintenant pour les voir ? Avec beaucoup de jeux, ça peut prendre un moment. Tu peux aussi le faire plus tard (Réglages › Scanner la bibliothèque).
+Scan the library now to see them? With many games it can take a while. You can also do it later (Settings › Scan library).
+Scanner maintenant
+Scan now
+Plus tard
+Later
+encore %d min
+%d min left
+encore %d s
+%d s left
+Supprimer ce jeu...
+Delete this game...
+Supprimer ce jeu ?
+Delete this game?
+« %s » : %s libérés.
+“%s”: %s freed.
+Définitif. Les sauvegardes sont gardées.
+Permanent. Saves are kept.
+Désinstallé. Les sauvegardes sont gardées.
+Uninstalled. Saves are kept.
+Désinstallation...
+Uninstalling...
+Suppression...
+Deleting...
+Jeu supprimé
+Game deleted
+Suppression impossible (%08X)
+Can't delete (%08X)
+Désinstallation impossible (%08X)
+Can't uninstall (%08X)
+Ce jeu ne peut pas être supprimé d'ici
+This game can't be deleted from here
+Ajouter un système
+Add a system
+# ---- 1.4 : vue Vitrine, SteamGridDB ----
+Vitrine
+Showcase
+Images SteamGridDB...
+SteamGridDB images...
+Clé SteamGridDB
+SteamGridDB key
+Teinte selon le jeu
+Tint from the game
+Zoom lent sur la bannière
+Slow zoom on the banner
+Cadre des tuiles
+Frame around tiles
+Aucune clé
+No key
+Clé refusée
+Key rejected
+Vue Vitrine
+Showcase view
+Refusée
+Refused
+Clé SteamGridDB enregistrée
+SteamGridDB key saved
+Clé SteamGridDB retirée
+SteamGridDB key removed
+Clé invalide : 32 caractères, chiffres et lettres a à f
+Invalid key: 32 characters, digits and letters a to f
+32 caractères (steamgriddb.com › Préférences › API)
+32 characters (steamgriddb.com › Preferences › API)
+Bannière
+Banner
+Logo
+Logo
+Aucun jeu trouvé sur SteamGridDB : essaie l'onglet Jeu ou renomme le jeu.
+No game found on SteamGridDB: try the Game tab or rename the game.
+Ajoute ta clé SteamGridDB (Réglages › Bibliothèque).
+Add your SteamGridDB key (Settings › Library).
+Aucune image pour ce jeu.
+No image for this game.
+Échec du téléchargement
+Download failed
+Jeu changé : images mises à jour
+Game changed: images updated
+Images : ajoute ta clé SteamGridDB (Réglages › Bibliothèque)
+Images: add your SteamGridDB key (Settings › Library)
+Bibliothèque › SteamGridDB
+Library › SteamGridDB
+AFFICHAGE : VITRINE
+VIEW: SHOWCASE
+X Appliquer;C Onglet;O Retour
+X Apply;C Tab;O Back
+X Appliquer;C Onglet;. Gauche / Droite : choisir;O Retour
+X Apply;C Tab;. Left / Right: choose;O Back

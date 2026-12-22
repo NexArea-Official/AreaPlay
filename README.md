@@ -8,7 +8,7 @@
 <p align="center">
   <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/NexArea-Official/AreaPlay?label=download&color=3a8bff" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/PS%20Vita-HENkaku%20%2F%20Ens%C5%8D-1d5fd0" alt="PS Vita, HENkaku / Ensō">
-  <img src="https://img.shields.io/badge/languages-English%20%C2%B7%20Fran%C3%A7ais-5fe0ff" alt="English and French">
+  <img src="https://img.shields.io/badge/languages-6-5fe0ff" alt="English, French, Spanish, German, Italian, Portuguese">
 </p>
 
 <p align="center">
@@ -92,7 +92,7 @@ It is an app launched from its bubble, on top of LiveArea: nothing is replaced o
 - **Native and fast.** Written in C with vita2d. The library is scanned once, then only when you ask: start-up stays quick even with hundreds of games.
 - **Home screen** with the last game played in large, *Recently played* below, and a *Launch* button to jump back in.
 - **Retro games launched directly** with the right core: RetroArch, Emu4Vita++, or standalone emulators (DaedalusX64, Flycast, DSVita, Azahar, EasyRPG). Choose the emulator per system in *Settings ▸ Library ▸ Emulators*.
-- **PS1 EBOOTs without a bubble** through RetroArch, and **PSP ISO / CSO without a bubble** through an "Area Play Launcher" bubble made once with Adrenaline Bubble Manager.
+- **PS1 EBOOTs without a bubble** through RetroArch, and **PSP ISO / CSO without a bubble** through an "Area Play Launcher" bubble that Area Play creates by itself.
 
 ### Covers and backgrounds, automatic
 - **One button downloads everything:** box art and full-screen backgrounds for the whole library (*Settings ▸ Library ▸ Download covers and backgrounds*).
@@ -101,16 +101,17 @@ It is an app launched from its bubble, on top of LiveArea: nothing is replaced o
 - **Your own images:** pick a cover or background for any game, or send them from your phone with the Wi-Fi transfer.
 
 ### Browse your way
-- **Four views per menu:** carousel, grid, list and catalogue (a carousel that opens into a grid). □ changes the view; every menu remembers its own.
+- **Five views per menu:** carousel, grid, list, catalogue (a carousel that opens into a grid) and **Showcase**, with banners, logos and covers from [SteamGridDB](https://www.steamgriddb.com) (free key of your own, *Settings ▸ Library ▸ SteamGridDB*). □ changes the view; every menu remembers its own.
+- **Choose a game's images** from SteamGridDB (SELECT ▸ *SteamGridDB images…*): cover, banner and logo side by side, in tabs.
 - **Game sheet** (△): cover, background, system, last played, launch.
 - **Instant search** with an on-screen keyboard, results updated at every letter.
 - **Favourites, collections, recently played**, sort by name, by last played or favourites first.
 - **Per-game options** (SELECT): favourite, collections, category, rename, choose the cover or the background, download again, hide the game.
-- **System tiles** in 3 or 4 per row or 2 rows, in the order you want.
+- **System tiles** in 3 or 4 per row, 2 rows or a **carousel** (the console in large with its name and stats), with or without a tile frame, in the order you want.
 
 ### Make it yours
 - **26 accent colours**, your own **wallpapers** with an adjustable veil, a **dynamic background** from the selected game's art, glossy frames.
-- **Touch screen and buttons** everywhere. **English and French**, more languages are coming.
+- **Touch screen and buttons** everywhere. **English, French, Spanish, German, Italian and Portuguese (Brazil)**, picked from the console language.
 
 ### Handy tools
 - **Quick menu** (hold START): brightness, volume, Wi-Fi transfer, sleep, back to LiveArea, restart, power off, with the time and battery.
@@ -121,7 +122,9 @@ It is an app launched from its bubble, on top of LiveArea: nothing is replaced o
 - **Network page:** Wi-Fi state, IP address, and a connection test for the image and update servers.
 - **What's new:** the changes of every version, in *Settings ▸ System ▸ What's new*.
 - **Saves:** copies of PSP, PS1, PS Vita and RetroArch saves, automatic copy after a game, one common folder to keep on a PC.
-- **Storage:** see what takes space (games, patches, DLC, saves, VPKs) and delete it.
+- **Storage:** see what takes space (games, patches, DLC, saves, VPKs) and delete it. A game can also be deleted from its SELECT menu.
+- **My stats:** play time, most played games and consoles, milestones, habits, 16 trophies, and a **year in review** in 7 screens.
+- **Game transfer** between Area Play devices on the same Wi-Fi (*Settings ▸ Network*, or the quick menu): both lists side by side, retro games, PSP ISO / CSO and PS Vita games, installed on arrival.
 
 ## How it works
 
@@ -151,7 +154,7 @@ For Vita and PSP games, covers are looked up by game ID; for retro games and PS1
 - You install a VPK only once. When a new version is out, a notification appears at the top right: **✕ Install** downloads it, **○ Later** folds it into a small icon next to "Area Play" at the bottom right.
 - *Settings ▸ System*: check at start-up, install automatically, list of changes.
 - Every file is checked (size and checksum) before anything is replaced. If a download fails, your current version stays untouched.
-- **Coming from 1.0?** Install the latest VPK once with VitaShell; every following version comes through the app.
+- **Coming from 1.0 or 1.1?** Install the latest VPK once with VitaShell; every following version comes through the app.
 
 ## Where your games go
 
@@ -189,8 +192,7 @@ The server runs only while the window is open, and the console stays awake meanw
 
 - Games with a LiveArea bubble are launched directly.
 - PS1 EBOOTs without a bubble can be launched through RetroArch (PCSX ReARMed core).
-- **PSP ISO / CSO without a bubble (optional)**: create **once** a bubble with *Adrenaline Bubble Manager* (for any game) and rename it **Area Play Launcher**. Area Play finds it, hides it from your library, and uses it to start every ISO / CSO of `pspemu/ISO` that has no bubble of its own. Then run *Settings ▸ Library ▸ Scan library*. These steps are also shown in *Settings ▸ System ▸ Help*. The bubble is kept up to date by ABM, so it keeps working with new Adrenaline versions (tested with Adrenaline 8.0.2).
-  - An Area Play icon for this bubble is in [`docs/launcher-icon0.png`](docs/launcher-icon0.png): copy it to `ux0:app/<bubble ID>/sce_sys/icon0.png` **and** `ur0:appmeta/<bubble ID>/icon0.png`, then restart the console.
+- **PSP ISO / CSO without a bubble**: if your console has at least one bubble made with *Adrenaline Bubble Manager*, Area Play creates its own **Area Play Launcher** bubble from it (with its own name, icon and LiveArea; nothing from ABM is shipped with Area Play), hides it from your library, and uses it to start every ISO / CSO of `pspemu/ISO` that has no bubble of its own. With no ABM bubble at all, create one once (for any game) and run *Settings ▸ Library ▸ Scan library*; the steps are also shown in *Settings ▸ System ▸ Help*. Tested with Adrenaline 8.0.2.
   - **RetroFlow users:** RetroFlow replaces Adrenaline's modules with its own copies at every start. With Adrenaline 8 this makes every PSP and PS1 game crash (black screen, then "Could not reload adrenaline_kernel.skprx"). If that happens, uninstall RetroFlow and its "RetroFlow Adrenaline Launcher" bubble, open ABM once, and restart the console. Area Play still uses the RetroFlow bubble if it is the only one present.
 
 Area Play never ships emulators, BIOS files or games. Use your own legally obtained games.
@@ -270,6 +272,7 @@ The Vita Edition source code is in [`vita/`](vita): see [`vita/README.md`](vita/
 - Libraries: libpng, zlib, libjpeg (this software is based in part on the work of the Independent JPEG Group), FreeType (FreeType License), bzip2
 - Font: [Inter](https://rsms.me/inter/) by Rasmus Andersson (SIL Open Font License 1.1)
 - Covers: [hexflow-covers](https://github.com/jimbob4000/hexflow-covers) by jimbob4000 and [libretro-thumbnails](https://github.com/libretro-thumbnails)
+- Showcase images: [SteamGridDB](https://www.steamgriddb.com) (with your own API key)
 - Updater installation: package header template from [VitaDeploy](https://github.com/SKGleba/VitaDeploy) by SKGleba (MIT)
 - HTTPS downloads: [curl](https://curl.se) (curl licence) and OpenSSL. This product includes software developed by the OpenSSL Project for use in the OpenSSL Toolkit (https://www.openssl.org/). Root certificates: Mozilla CA list (MPL 2.0)
 - Inspired by RetroFlow and HexFlow (Area Play shares no code with them)

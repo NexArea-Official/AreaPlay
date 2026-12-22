@@ -1,0 +1,2119 @@
+# Area Play - Brazilian Portuguese translation
+# Translated with the help of an AI. Corrections welcome on GitHub.
+# Format: each French text (exactly as in the code) on one line, its translation on the next line.
+# Blank lines and lines starting with # are ignored. %d, %s, %u... must stay in the same order.
+# To add a language: copy this file as <code>.txt (e.g. es.txt), change @name, translate the 2nd lines,
+# and put it in assets/lang/ (before compiling) or ux0:data/AreaPlay/lang/ (on the console).
+@name Português (Brasil)
+
+# ---- Menu, pages, footer ----
+Accueil
+Início
+
+Jeux
+Jogos
+
+JEUX
+JOGOS
+
+Collections
+Coleções
+
+COLLECTIONS
+COLEÇÕES
+
+Favoris
+Favoritos
+
+FAVORIS
+FAVORITOS
+
+Homebrews
+Homebrews
+
+HOMEBREWS
+HOMEBREWS
+
+Réglages
+Configurações
+
+RÉGLAGES
+CONFIGURAÇÕES
+
+Recherche
+Buscar
+
+RECHERCHE
+BUSCAR
+
+APERÇU
+VISÃO GERAL
+
+TA COLLECTION
+SUA COLEÇÃO
+
+Quitter
+Sair
+
+Ouvrir
+Abrir
+
+OUVRIR
+ABRIR
+
+Changer
+Mudar
+
+Lancer
+Iniciar
+
+Retour
+Voltar
+
+Menu
+Menu
+
+Affichage
+Exibição
+
+Déplacer
+Mover
+
+Terminer
+Concluir
+
+Détails
+Detalhes
+
+Image
+Imagem
+
+Options
+Opções
+
+Retirer
+Remover
+
+Ajouter
+Adicionar
+
+un système
+um sistema
+
+POUR PARCOURIR
+PARA NAVEGAR
+
+REPRENDRE
+CONTINUAR
+
+Récemment joués
+Jogados recentemente
+
+Lancer le jeu
+Iniciar o jogo
+
+Applications installées
+Aplicativos instalados
+
+AFFICHAGE : CARROUSEL
+EXIBIÇÃO: CARROSSEL
+
+AFFICHAGE : GRILLE
+EXIBIÇÃO: GRADE
+
+AFFICHAGE : LISTE
+EXIBIÇÃO: LISTA
+
+Choisis un système
+Escolha um sistema
+
+Tes collections
+Suas coleções
+
+Regroupe tes jeux comme tu veux (GTA, Rétro, À finir...).
+Agrupe seus jogos como quiser (GTA, Retrô, Para terminar...).
+
+Crée une collection ici, puis SELECT sur un jeu > Collections.
+Crie uma coleção aqui e depois SELECT em um jogo > Coleções.
+
+# ---- Empty pages ----
+Aucune application trouvée
+Nenhum aplicativo encontrado
+
+Installe des jeux ou des homebrews, ils apparaîtront ici.
+Instale jogos ou homebrews, eles aparecerão aqui.
+
+Aucun homebrew installé
+Nenhum homebrew instalado
+
+Les applications installées apparaîtront ici.
+Os aplicativos instalados aparecerão aqui.
+
+Aucun favori
+Nenhum favorito
+
+Ajoute un jeu en favori depuis ses options.
+Adicione um jogo aos favoritos pelas opções dele.
+
+Aucun jeu trouvé
+Nenhum jogo encontrado
+
+Tape le nom d'un jeu
+Digite o nome de um jogo
+
+X sur « Recherche » dans le menu de gauche pour chercher.
+Aperte X em "Buscar" no menu à esquerda para buscar.
+
+Aucun jeu dans « %s »
+Nenhum jogo em "%s"
+
+Ajoute un jeu avec SELECT > Collections.
+Adicione um jogo com SELECT > Coleções.
+
+Aucun jeu PS Vita installé
+Nenhum jogo de PS Vita instalado
+
+Les jeux installés apparaîtront ici.
+Os jogos instalados aparecerão aqui.
+
+Aucun jeu PSP trouvé
+Nenhum jogo de PSP encontrado
+
+Un jeu PSP ou PS1 doit avoir sa bulle sur l'écran d'accueil.
+Um jogo de PSP ou PS1 precisa ter sua bolha na tela inicial.
+
+Range un jeu ici avec SELECT > Catégorie.
+Mova um jogo para cá com SELECT > Categoria.
+
+# ---- Game cards, details ----
+JEU PS VITA
+JOGO DE PS VITA
+
+JEU PSP
+JOGO DE PSP
+
+HOMEBREW
+HOMEBREW
+
+FAVORI
+FAVORITO
+
+Favori
+Favorito
+
+Jeu PS Vita
+Jogo de PS Vita
+
+Jeu PSP
+Jogo de PSP
+
+Homebrew
+Homebrew
+
+Jeu
+Jogo
+
+Identifiant
+ID
+
+Lancements
+Inicializações
+
+%u lancement
+%u inicialização
+
+%u lancements
+%u inicializações
+
+Temps de jeu (estimé)
+Tempo de jogo (estimado)
+
+Durée moyenne
+Duração média
+
+Dernière partie
+Última partida
+
+Premier lancement
+Primeira inicialização
+
+Jamais lancé
+Nunca jogado
+
+à l'instant
+agora mesmo
+
+il y a %d min
+há %d min
+
+il y a %d h
+há %d h
+
+il y a %d jour
+há %d dia
+
+il y a %d jours
+há %d dias
+
+il y a %d mois
+há %d meses
+
+< 1 min
+< 1 min
+
+BIBLIOTHÈQUE
+BIBLIOTECA
+
+Aucun jeu
+Nenhum jogo
+
+%d jeu
+%d jogo
+
+%d jeux
+%d jogos
+
+Vide
+Vazio
+
+%d collection
+%d coleção
+
+%d collections
+%d coleções
+
+X Lancer;O Fermer;T Fermer
+X Iniciar;O Fechar;T Fechar
+
+# ---- Game options (SELECT) ----
+Jouer
+Jogar
+
+Catégorie
+Categoria
+
+Renommer...
+Renomear...
+
+Renommer
+Renomear
+
+Choisir la jaquette...
+Escolher capa...
+
+Autre version de la jaquette...
+Outra versão da capa...
+
+Choisir le fond...
+Escolher fundo...
+
+Télécharger jaquette et fond
+Baixar capa e fundo
+
+Masquer ce jeu
+Ocultar este jogo
+
+Fermer
+Fechar
+
+Oui
+Sim
+
+Non
+Não
+
+Aucun
+Nenhum
+
+Aucune
+Nenhuma
+
+Pas d'options pour cet élément
+Sem opções para este item
+
+Jeu masqué (Réglages > Jeux masqués)
+Jogo ocultado (Configurações > Jogos ocultos)
+
+Jeu renommé
+Jogo renomeado
+
+Nom d'origine rétabli
+Nome original restaurado
+
+Renommer le jeu
+Renomear o jogo
+
+Vide = nom d'origine
+Vazio = nome original
+
+# ---- Keyboard, search ----
+Espace
+Espaço
+
+OK
+OK
+
+Rechercher un jeu...
+Buscar um jogo...
+
+Rechercher
+Buscar
+
+Résultats
+Resultados
+
+Tape le nom d'un jeu :
+Digite o nome de um jogo:
+
+les résultats s'affichent ici.
+os resultados aparecem aqui.
+
+Aucun jeu ne correspond à « %s »
+Nenhum jogo corresponde a "%s"
+
+X Sélectionner;S Effacer;T Espace;O Annuler;L Maj.;E Tout effacer
+X Selecionar;S Apagar;T Espaço;O Cancelar;L Shift;E Apagar tudo
+X Sélectionner;S Effacer;T Espace;O Annuler;C Curseur;E Tout effacer
+X Selecionar;S Apagar;T Espaço;O Cancelar;C Cursor;E Apagar tudo
+
+X Détails;O Clavier
+X Detalhes;O Teclado
+
+Tape un nom...
+Digite um nome...
+
+Nom du système
+Nome do sistema
+
+Nom de la collection
+Nome da coleção
+
+Renommer la collection
+Renomear a coleção
+
+# ---- Collections ----
+Nouvelle collection...
+Nova coleção...
+
+Nouvelle
+Nova
+
+Collection créée : %s
+Coleção criada: %s
+
+Collection renommée
+Coleção renomeada
+
+Collection supprimée
+Coleção excluída
+
+Supprimer la collection
+Excluir a coleção
+
+Supprimer la collection ?
+Excluir a coleção?
+
+« %s » sera supprimée.
+"%s" será excluída.
+
+Les jeux restent dans leur système.
+Os jogos continuam no sistema deles.
+
+Ajouté à « %s »
+Adicionado a "%s"
+
+Retiré de « %s »
+Removido de "%s"
+
+Nombre maximum de collections atteint (%d)
+Número máximo de coleções atingido (%d)
+
+X Cocher / décocher;O Fermer
+X Marcar / desmarcar;O Fechar
+
+X Valider;O Fermer
+X Confirmar;O Fechar
+
+Nom vide ou déjà utilisé
+Nome vazio ou já usado
+
+# ---- Systems ----
+Systèmes
+Sistemas
+
+Nouveau système...
+Novo sistema...
+
+Retirer : %s
+Remover: %s
+
+Rien à ajouter ni à retirer
+Nada para adicionar ou remover
+
+Système ajouté : %s
+Sistema adicionado: %s
+
+Système retiré
+Sistema removido
+
+Nombre maximum de systèmes atteint
+Número máximo de sistemas atingido
+
+Retirer le système ?
+Remover o sistema?
+
+« %s » sera retiré.
+"%s" será removido.
+
+Ses jeux retournent dans leur catégorie.
+Os jogos dele voltam para a categoria deles.
+
+PS Vita et PSP ne peuvent pas être retirés
+PS Vita e PSP não podem ser removidos
+
+Ordre des systèmes enregistré
+Ordem dos sistemas salva
+
+Gauche / Droite : déplacer   X : terminer
+Esquerda / Direita: mover   X: concluir
+
+Émulateurs
+Emuladores
+
+Rétro
+Retrô
+
+Outils
+Ferramentas
+
+OUTILS
+FERRAMENTAS
+
+Autres
+Outros
+
+AUTRES
+OUTROS
+
+# ---- Confirmations ----
+Retour à la LiveArea
+Voltar à LiveArea
+
+Tu vas quitter Area Play et revenir
+Você vai sair do Area Play e voltar
+
+au menu principal de la PS Vita.
+ao menu principal do PS Vita.
+
+Supprimer la bibliothèque ?
+Excluir a biblioteca?
+
+La liste mémorisée sera effacée.
+A lista salva será apagada.
+
+Images, catégories et réglages conservés.
+Imagens, categorias e configurações são mantidas.
+
+Annuler
+Cancelar
+
+Confirmer
+Confirmar
+
+Bibliothèque supprimée
+Biblioteca excluída
+
+Bibliothèque supprimée : lance « Scanner la bibliothèque ».
+Biblioteca excluída: execute "Escanear a biblioteca".
+
+# ---- Hidden games ----
+Jeux masqués
+Jogos ocultos
+
+Aucun jeu masqué.
+Nenhum jogo oculto.
+
+Masque un jeu avec SELECT > Masquer ce jeu.
+Oculte um jogo com SELECT > Ocultar este jogo.
+
+%d jeu masqué
+%d jogo oculto
+
+%d jeux masqués
+%d jogos ocultos
+
+X Réafficher;S Tout réafficher;O Fermer
+X Mostrar;S Mostrar todos;O Fechar
+
+Jeu réaffiché
+Jogo visível de novo
+
+Tous les jeux sont réaffichés
+Todos os jogos estão visíveis de novo
+
+# ---- Settings ----
+Thème
+Tema
+
+Bibliothèque
+Biblioteca
+
+Langue / Language
+Idioma / Language
+
+Langue, vue des jeux, tuiles, identifiant, jeux masqués, tri, performances
+Idioma, exibição dos jogos, blocos, ID, jogos ocultos, ordem, desempenho
+
+Thème, couleur d'accent, fond d'écran, fond dynamique, reflets
+Tema, cor de destaque, papel de parede, fundo dinâmico, reflexos
+
+Scanner, émulateurs (RetroArch), jaquettes et fonds, sauvegardes, supprimer
+Escanear, emuladores (RetroArch), capas e fundos, saves, excluir
+
+Images (ux0:data/AreaPlay) : covers, backgrounds, systems, icons   (SELECT : choisir)
+Imagens (ux0:data/AreaPlay): covers, backgrounds, systems, icons   (SELECT: escolher)
+
+Fonds d'écran : ux0:data/AreaPlay/wallpapers   (PNG ou JPG, 960 x 544)
+Papéis de parede: ux0:data/AreaPlay/wallpapers   (PNG ou JPG, 960 x 544)
+
+Fond dynamique
+Fundo dinâmico
+
+Cadres glossy
+Molduras brilhantes
+
+Couleur d'accent
+Cor de destaque
+
+Affichage des jeux
+Exibição dos jogos
+
+Afficher l'identifiant
+Mostrar o ID
+
+Scanner la bibliothèque
+Escanear a biblioteca
+
+Supprimer la bibliothèque
+Excluir a biblioteca
+
+Tri des jeux
+Ordem dos jogos
+
+Télécharger jaquettes et fonds
+Baixar capas e fundos
+
+Tuiles des systèmes
+Blocos dos sistemas
+
+Fond d'écran
+Papel de parede
+
+Voile sur le fond d'écran
+Escurecer o papel de parede
+
+Anticrénelage (au redémarrage)
+Antisserrilhado (ao reiniciar)
+
+Compteur d'images (FPS)
+Contador de quadros (FPS)
+
+Fond des jeux sans image LiveArea
+Fundo dos jogos sem imagem LiveArea
+
+Sons de navigation
+Sons de navegação
+
+Région des jaquettes
+Região das capas
+
+Appuie sur X
+Aperte X
+
+Image agrandie
+Imagem ampliada
+
+Jaquette
+Capa
+
+Uni
+Liso
+
+L'anticrénelage changera au prochain démarrage de Area Play.
+O antisserrilhado mudará na próxima vez que o Area Play iniciar.
+
+Affichage : %s
+Exibição: %s
+
+Fond : jaquette
+Fundo: capa
+
+Fond : uni
+Fundo: liso
+
+Carrousel
+Carrossel
+
+Grille
+Grade
+
+Liste
+Lista
+
+Récents
+Recentes
+
+Favoris d'abord
+Favoritos primeiro
+
+3 par ligne
+3 por linha
+
+4 par ligne
+4 por linha
+
+2 lignes
+2 linhas
+
+Léger
+Leve
+
+Moyen
+Médio
+
+Fort
+Forte
+
+Faibles
+Baixos
+
+Moyens
+Médios
+
+Forts
+Altos
+
+Sombre
+Escuro
+
+Clair
+Claro
+
+Braise
+Brasa
+
+Forêt
+Floresta
+
+Japon
+Japão
+
+# ---- Accent colors ----
+Violet
+Roxo
+
+Bleu clair
+Azul-claro
+
+Bleu foncé
+Azul-escuro
+
+Gris
+Cinza
+
+Rouge
+Vermelho
+
+Jaune
+Amarelo
+
+Blanc
+Branco
+
+Noir
+Preto
+
+Vert clair
+Verde-claro
+
+Vert foncé
+Verde-escuro
+
+Kaki
+Cáqui
+
+Rose
+Rosa
+
+Lavande
+Lavanda
+
+Menthe
+Menta
+
+Citron vert
+Lima
+
+Or
+Dourado
+
+Corail
+Coral
+
+Cuivre
+Cobre
+
+Sable
+Areia
+
+Ardoise
+Ardósia
+
+# ---- Wallpapers, image picker ----
+Aucun (fond du thème)
+Nenhum (fundo do tema)
+
+Fond du thème
+Fundo do tema
+
+Fond du thème rétabli
+Fundo do tema restaurado
+
+Fond d'écran appliqué
+Papel de parede aplicado
+
+Ajoute tes images (PNG / JPG) dans :
+Adicione suas imagens (PNG / JPG) em:
+
+Voile réglable dans Thème > Voile
+Escurecimento ajustável em Tema > Escurecer
+
+X Appliquer;O Annuler;L Page préc.;R Page suiv.
+X Aplicar;O Cancelar;L Pág. ant.;R Próx. pág.
+
+Image du système
+Imagem do sistema
+
+Fond du jeu
+Fundo do jogo
+
+Jaquette du jeu
+Capa do jogo
+
+Image d'origine
+Imagem original
+
+Image d'origine rétablie
+Imagem original restaurada
+
+Image appliquée
+Imagem aplicada
+
+Aucune image trouvée.
+Nenhuma imagem encontrada.
+
+Copie des PNG ou JPG dans
+Copie os PNG ou JPG para
+
+Chargement...
+Carregando...
+
+X Appliquer;O Annuler;. Haut / Bas : choisir, Gauche / Droite : page
+X Aplicar;O Cancelar;. Cima / Baixo: escolher, Esquerda / Direita: página
+
+# ---- Emulators ----
+Aucun émulateur installé (RetroArch, Emu4Vita++, DaedalusX64...)
+Nenhum emulador instalado (RetroArch, Emu4Vita++, DaedalusX64...)
+
+%d cœur ou émulateur · jeux dans ux0:roms/<système>
+%d núcleo ou emulador · jogos em ux0:roms/<sistema>
+
+%d cœurs ou émulateurs · jeux dans ux0:roms/<système>
+%d núcleos ou emuladores · jogos em ux0:roms/<sistema>
+
+Aucun système ajouté.
+Nenhum sistema adicionado.
+
+Crée d'abord un système : Jeux > Ajouter un système.
+Primeiro crie um sistema: Jogos > Adicionar um sistema.
+
+%s · Cœur
+%s · Núcleo
+
+%s · Dossier
+%s · Pasta
+
+Auto : %s
+Auto: %s
+
+Auto : créer ux0:roms/%s
+Auto: criar ux0:roms/%s
+
+. Gauche / Droite : changer;T Cœurs adaptés;O Fermer (relit les jeux)
+. Esquerda / Direita: mudar;T Núcleos compatíveis;O Fechar (relê os jogos)
+
+. Gauche / Droite : changer;T Tous les cœurs;O Fermer (relit les jeux)
+. Esquerda / Direita: mudar;T Todos os núcleos;O Fechar (relê os jogos)
+
+Choisis un cœur : Réglages > Bibliothèque
+Escolha um núcleo: Configurações > Biblioteca
+
+Cœur absent : %s
+Núcleo ausente: %s
+
+%s n'est pas installé
+%s não está instalado
+
+RetroArch n'est pas installé
+RetroArch não está instalado
+
+Emu4Vita++ n'est pas installé
+Emu4Vita++ não está instalado
+
+Jeu introuvable
+Jogo não encontrado
+
+Système retiré : relance le scan
+Sistema removido: escaneie de novo
+
+Jeu de démonstration : rien à lancer
+Jogo de demonstração: nada para iniciar
+
+Lancement refusé (0x%08X)
+Inicialização recusada (0x%08X)
+
+# ---- Library, scan ----
+Lecture de la bibliothèque...
+Lendo a biblioteca...
+
+Préparation des images...
+Preparando as imagens...
+
+Accès à ux0:app refusé (0x%08X) : mode unsafe requis
+Acesso a ux0:app negado (0x%08X): modo unsafe necessário
+
+Lecture de ux0:app refusée (0x%08X) : mode unsafe requis.
+Leitura de ux0:app negada (0x%08X): modo unsafe necessário.
+
+Aucune application trouvée (mode démo)
+Nenhum aplicativo encontrado (modo demo)
+
+Aucune application trouvée : affichage de jeux de démonstration.
+Nenhum aplicativo encontrado: exibindo jogos de demonstração.
+
+%d Vita, %d PSP, %d homebrew trouvés
+%d Vita, %d PSP, %d homebrew encontrados
+
+%d Vita, %d PSP, %d homebrews trouvés
+%d Vita, %d PSP, %d homebrews encontrados
+
+%s : %d Vita, %d PSP, %d homebrew.%s
+%s: %d Vita, %d PSP, %d homebrew.%s
+
+%s : %d Vita, %d PSP, %d homebrews.%s
+%s: %d Vita, %d PSP, %d homebrews.%s
+
+%d icône manquante.
+%d ícone ausente.
+
+%d icônes manquantes.
+%d ícones ausentes.
+
+ %d app. ignorée (max %d).
+ %d app ignorado (máx. %d).
+
+ %d app. ignorées (max %d).
+ %d apps ignorados (máx. %d).
+
+Bibliothèque pleine : %d application ignorée
+Biblioteca cheia: %d aplicativo ignorado
+
+Bibliothèque pleine : %d applications ignorées
+Biblioteca cheia: %d aplicativos ignorados
+
+# ---- Downloads ----
+Téléchargement des jaquettes
+Baixando capas
+
+Téléchargement des jaquettes %d / %d
+Baixando capas %d / %d
+
+Recherche des images par nom
+Buscando imagens pelo nome
+
+O Annuler
+O Cancelar
+
+Pas de source d'images pour ce type de jeu
+Sem fonte de imagens para este tipo de jogo
+
+Toutes les images sont déjà là
+Todas as imagens já estão aqui
+
+Réseau indisponible (Wi-Fi activé ?)
+Rede indisponível (Wi-Fi ligado?)
+
+Connexion sécurisée refusée (%08X) : voir log.txt
+Conexão segura recusada (%08X): veja log.txt
+
+Échec du téléchargement (réseau, code %08X)
+Falha no download (rede, código %08X)
+
+Jaquettes : %d, fonds : %d, échecs : %d
+Capas: %d, fundos: %d, falhas: %d
+
+Autre version de la jaquette
+Outra versão da capa
+
+Jaquette trouvée par l'identifiant du jeu : pas d'autre version
+Capa encontrada pelo ID do jogo: não há outra versão
+
+Téléchargement en cours : réessaie après
+Download em andamento: tente depois
+
+Recherche des versions sur libretro-thumbnails...
+Buscando versões no libretro-thumbnails...
+
+Téléchargement...
+Baixando...
+
+Échec (réseau ou serveur).
+Falha (rede ou servidor).
+
+Aucune version trouvée pour ce titre.
+Nenhuma versão encontrada para este título.
+
+X Télécharger celle-ci;O Fermer
+X Baixar esta;O Fechar
+
+Jaquette remplacée
+Capa substituída
+
+# ---- Demo data ----
+ACTION
+AÇÃO
+
+AVENTURE
+AVENTURA
+
+COURSE
+CORRIDA
+
+UTILITAIRE
+UTILITÁRIO
+
+# A propos
+À propos
+Sobre
+Version, crédits, licences
+Versão, créditos, licenças
+Launcher de jeux pour PS Vita
+Inicializador de jogos para PS Vita
+Conçu, dessiné et testé par moi sur PS Vita, développé avec l'aide d'une IA.
+Criado, desenhado e testado por mim no PS Vita, desenvolvido com a ajuda de uma IA.
+Crédits
+Créditos
+VitaSDK et vita2d (licence MIT)
+VitaSDK e vita2d (licença MIT)
+FreeType : portions © The FreeType Project (freetype.org)
+FreeType: partes © The FreeType Project (freetype.org)
+Police Inter de Rasmus Andersson (SIL Open Font License 1.1)
+Fonte Inter de Rasmus Andersson (SIL Open Font License 1.1)
+Jaquettes : hexflow-covers (jimbob4000) et libretro-thumbnails
+Capas: hexflow-covers (jimbob4000) e libretro-thumbnails
+Images de la Vitrine : SteamGridDB (steamgriddb.com)
+Imagens da Vitrine: SteamGridDB (steamgriddb.com)
+Inspiré de RetroFlow et HexFlow (aucun code repris)
+Inspirado no RetroFlow e no HexFlow (nenhum código reaproveitado)
+Catalogue
+Catálogo
+AFFICHAGE : CATALOGUE
+EXIBIÇÃO: CATÁLOGO
+Module AdrBubbleBooter absent (voir README)
+Módulo AdrBubbleBooter ausente (veja o README)
+Écriture de boot.bin impossible (0x%08X)
+Não foi possível gravar boot.bin (0x%08X)
+Noël
+Natal
+Animation du thème
+Animação do tema
+Passer au thème %s ?
+Mudar para o tema %s?
+Ton thème actuel reviendra à la fin de la période.
+Seu tema atual voltará no fim do período.
+Fin des fêtes : ton thème habituel est revenu
+As festas acabaram: seu tema de sempre voltou
+Réseau
+Rede
+État, adresse IP, test de connexion
+Status, endereço IP, teste de conexão
+État
+Status
+Adresse IP
+Endereço IP
+Tester la connexion
+Testar a conexão
+Aucune connexion
+Sem conexão
+Connexion en cours...
+Conectando...
+Test en cours...
+Testando...
+OK (%u ms)
+OK (%u ms)
+Échec (code %d)
+Falha (código %d)
+Échec : pas de réponse
+Falha: sem resposta
+Applis
+Apps
+APPLIS
+APPS
+Fond d'écran démarrage
+Papel de parede da inicialização
+Téléchargement annulé
+Download cancelado
+Arrêt du téléchargement en cours, réessaie dans un instant
+Parando o download, tente de novo em instantes
+Téléchargement déjà en cours
+Download já em andamento
+Mise à jour %s disponible : Réglages > Système
+Atualização %s disponível: Configurações > Sistema
+Recherche...
+Buscando...
+À jour (%s)
+Atualizado (%s)
+%s disponible : X pour installer
+%s disponível: X para instalar
+Pas de réponse : X pour réessayer
+Sem resposta: X para tentar de novo
+Téléchargement %d / %d
+Baixando %d / %d
+Installée : redémarrage...
+Instalada: reiniciando...
+Échec : X pour réessayer
+Falha: X para tentar de novo
+Version %s : X pour chercher
+Versão %s: X para buscar
+Mise à jour %s
+Atualização %s
+Mise à jour annulée.
+Atualização cancelada.
+La mise à jour a échoué :
+A atualização falhou:
+Rien n'a été remplacé : la version actuelle reste installée.
+Nada foi substituído: a versão atual continua instalada.
+O Fermer
+O Fechar
+Ne quitte pas l'appli pendant la mise à jour.
+Não saia do app durante a atualização.
+Installer la mise à jour %s ?
+Instalar a atualização %s?
+Nouvelle version d'Area Play.
+Nova versão do Area Play.
+L'appli redémarrera ensuite.
+O app vai reiniciar em seguida.
+Retour dans Area Play : plugin areaplay_return.suprx requis (voir README)
+Voltar ao Area Play: plugin areaplay_return.suprx necessário (veja o README)
+Menu rapide
+Menu rápido
+Luminosité
+Brilho
+Volume
+Volume
+Mettre en veille
+Modo de espera
+Retour à la LiveArea
+Voltar à LiveArea
+Redémarrer la console
+Reiniciar o console
+Éteindre la console
+Desligar o console
+X Valider;. Gauche / Droite : régler;O Fermer
+X Confirmar;. Esquerda / Direita: ajustar;O Fechar
+Système
+Sistema
+Mises à jour, retour après un jeu
+Atualizações, voltar após um jogo
+Mises à jour, nouveautés, retour après un jeu, stockage, aides
+Atualizações, novidades, voltar após um jogo, armazenamento, ajuda
+Nouveautés
+Novidades
+Version %s disponible
+Versão %s disponível
+Version %s
+Versão %s
+Version %s (installée)
+Versão %s (instalada)
+Aucune information
+Sem informações
+. Haut / Bas : défiler;O Fermer
+. Cima / Baixo: rolar;O Fechar
+Mise à jour
+Atualização
+Chercher au démarrage
+Buscar ao iniciar
+Retour dans Area Play après un jeu
+Voltar ao Area Play após um jogo
+Plugin areaplay_return.suprx requis (voir README)
+Plugin areaplay_return.suprx necessário (veja o README)
+Mises à jour, retour après un jeu, bouton PS
+Atualizações, voltar após um jogo, botão PS
+
+# ---- Transfert Wi-Fi ----
+Icône
+Ícone
+Jeu rétro
+Jogo retrô
+Pas assez de place sur la carte mémoire
+Espaço insuficiente no cartão de memória
+Écriture impossible (%08X)
+Não foi possível gravar (%08X)
+Transfert interrompu
+Transferência interrompida
+Écriture impossible (carte pleine ?)
+Não foi possível gravar (cartão cheio?)
+Écriture impossible
+Não foi possível gravar
+Demande invalide
+Solicitação inválida
+Image PNG ou JPG attendue (16 Mo au plus)
+Esperada uma imagem PNG ou JPG (16 MB no máximo)
+Système introuvable
+Sistema não encontrado
+Fichier .iso ou .cso attendu
+Esperado um arquivo .iso ou .cso
+Ce fichier n'est pas une image PNG ou JPG
+Este arquivo não é uma imagem PNG ou JPG
+Pas de Wi-Fi : connecte la console à ton réseau.
+Sem Wi-Fi: conecte o console à sua rede.
+Serveur impossible (%08X)
+Não foi possível iniciar o servidor (%08X)
+Serveur impossible
+Não foi possível iniciar o servidor
+%d fichiers reçus
+%d arquivos recebidos
+%d fichier reçu
+%d arquivo recebido
+%.2f Go
+%.2f GB
+%.1f Mo
+%.1f MB
+%d Ko
+%d KB
+Transfert Wi-Fi
+Transferência Wi-Fi
+Sur ton PC ou ton téléphone, ouvre :
+No seu PC ou celular, abra:
+ou scanne le QR code. Même réseau Wi-Fi que la console.
+ou escaneie o QR code. Mesma rede Wi-Fi do console.
+%s / %s · %s/s · encore %d min
+%s / %s · %s/s · faltam %d min
+%s / %s · %s/s · encore %d s
+%s / %s · %s/s · faltam %d s
+En attente de fichiers...
+Aguardando arquivos...
+Reçus : %d fichiers
+Recebidos: %d arquivos
+Reçus : %d fichier
+Recebidos: %d arquivo
+O Arrêter le transfert
+O Parar a transferência
+État, adresse IP, test de connexion, transfert Wi-Fi, transfert de jeux
+Status, endereço IP, teste de conexão, transferência Wi-Fi, transferência de jogos
+Jaquettes, fonds d'écran, icônes, jeux rétro et jeux PSP.
+Capas, papéis de parede, ícones, jogos retrô e jogos de PSP.
+Area Play Updater installé
+Area Play Updater instalado
+Installation de l'Updater : VitaDeploy de SKGleba (MIT)
+Instalação do Updater: VitaDeploy de SKGleba (MIT)
+Copie du plugin impossible
+Não foi possível copiar o plugin
+config.txt de taiHEN introuvable
+config.txt do taiHEN não encontrado
+Sauvegarde de config.txt impossible
+Não foi possível fazer backup do config.txt
+Écriture de config.txt impossible
+Não foi possível gravar o config.txt
+Installer le plugin de retour ?
+Instalar o plugin de retorno?
+Une ligne est ajoutée à config.txt (copie gardée).
+Uma linha é adicionada ao config.txt (uma cópia é mantida).
+La console redémarrera ensuite.
+O console vai reiniciar em seguida.
+OK (images %u ms, mises à jour %u ms)
+OK (imagens %u ms, atualizações %u ms)
+Images
+Imagens
+échec
+falha
+Mises à jour
+Atualizações
+Nouveautés : Réglages > Système > Nouveautés.
+Novidades: Configurações > Sistema > Novidades.
+Jaquette et fond...
+Capa e fundo...
+Sauvegardes...
+Saves...
+Jaquette
+Capa
+Fond
+Fundo
+C Changer d'onglet
+C Mudar de aba
+Sauvegardes
+Saves
+Sauvegardé
+Salvo
+Pas sauvegardé depuis la dernière partie
+Sem backup desde a última partida
+Aucune sauvegarde du jeu
+Nenhum save do jogo
+Synchronisation : aucun serveur configuré
+Sincronização: nenhum servidor configurado
+Créer une sauvegarde
+Criar um backup
+Synchroniser
+Sincronizar
+= sauvegarde actuelle
+= save atual
+Aucune copie pour l'instant.
+Nenhum backup ainda.
+Restituer la copie du %s ?
+Restaurar o backup de %s?
+Supprimer la copie du %s ?
+Excluir o backup de %s?
+X Confirmer;O Annuler
+X Confirmar;O Cancelar
+X Restituer;S Supprimer la copie;O Fermer
+X Restaurar;S Excluir o backup;O Fechar
+Sauvegarde restituée
+Save restaurado
+Restitution impossible
+Não foi possível restaurar
+Copie supprimée
+Backup excluído
+Aucune sauvegarde à copier
+Nenhum save para copiar
+Sauvegarde créée
+Backup criado
+Copie impossible (carte pleine ?)
+Falha no backup (cartão cheio?)
+Synchronisation : bientôt (serveur à configurer)
+Sincronização: em breve (servidor a configurar)
+Stockage
+Armazenamento
+%s libres sur %s
+%s livres de %s
+Sur ux0:
+Em ux0:
+Plus gros jeux
+Maiores jogos
+Calcul des tailles...
+Calculando tamanhos...
+Calcul interrompu
+Cálculo interrompido
+Jeux et applis PS Vita
+Jogos e apps de PS Vita
+Patchs et DLC
+Patches e DLC
+Jeux PSP et PS1
+Jogos de PSP e PS1
+Jeux rétro
+Jogos retrô
+Sauvegardes PS Vita
+Saves de PS Vita
+Area Play (images, copies)
+Area Play (imagens, backups)
+Autres données
+Outros dados
+%d jeux PSP et RetroArch
+%d jogos de PSP e RetroArch
+%d jeu PSP ou RetroArch
+%d jogo de PSP ou RetroArch
+Aucune sauvegarde trouvée.
+Nenhum save encontrado.
+X Ouvrir;O Fermer
+X Abrir;O Fechar
+pas de sauvegarde
+sem save
+%d copies
+%d backups
+%d copie
+%d backup
+Choisis une mémoire pour voir ses dossiers.
+Escolha um armazenamento para ver as pastas.
+Total : %s
+Total: %s
+Dossier vide.
+Pasta vazia.
+X Ouvrir;O Retour
+X Abrir;O Voltar
+O Retour
+O Voltar
+DLC
+DLC
+Patchs
+Patches
+Données des applis
+Dados dos apps
+Captures et images
+Capturas e imagens
+Musique
+Música
+Vidéos
+Vídeos
+Plugins
+Plugins
+Fichiers temporaires
+Arquivos temporários
+ISO PSP
+ISOs de PSP
+Sauvegardes PSP
+Saves de PSP
+Jeux PSP (EBOOT)
+Jogos de PSP (EBOOT)
+%s  ·  %d copies, la dernière le %s
+%s  ·  %d backups, o último em %s
+%s  ·  %d copie, le %s
+%s  ·  %d backup, em %s
+%s  ·  pas encore de copie
+%s  ·  nenhum backup ainda
+Supprimé
+Excluído
+Suppression impossible
+Não foi possível excluir
+Suppression en cours...
+Excluindo...
+Désinstaller « %s » (%s) ?
+Desinstalar "%s" (%s)?
+Supprimer « %s » (%s) ?
+Excluir "%s" (%s)?
+Vraiment ? Définitif (les sauvegardes sont gardées).
+Tem certeza? É definitivo (os saves são mantidos).
+Vraiment ? C'est définitif.
+Tem certeza? É definitivo.
+X Ouvrir;S Supprimer;O Retour
+X Abrir;S Excluir;O Voltar
+S Supprimer;O Retour
+S Excluir;O Voltar
+%s  ·  %d copies
+%s  ·  %d backups
+%s  ·  %d copie
+%s  ·  %d backup
+X Restituer;S Supprimer la copie;O Retour
+X Restaurar;S Excluir o backup;O Voltar
+X Valider;O Retour
+X Confirmar;O Voltar
+X Choisir;O Fermer
+X Escolher;O Fechar
+%s  ·  %s  ·  %d copies
+%s  ·  %s  ·  %d backups
+%s  ·  %s  ·  %d copie
+%s  ·  %s  ·  %d backup
+À jour
+Atualizado
+Pas à jour
+Desatualizado
+Aucune sauvegarde
+Nenhum save
+Synchro non configurée
+Sincronização não configurada
+Copies pour cette console seulement
+Backups só para este console
+Sauvegardes PS Vita : chiffrées pour cette console, pas de synchro
+Saves de PS Vita: criptografados para este console, sem sincronização
+%d nouvelles copies
+%d novos backups
+%d nouvelle copie
+%d novo backup
+Sauvegarde en cours... %d / %d
+Fazendo backup... %d / %d
+X Choisir;S Cocher;T Sauvegarder la sélection;O Fermer
+X Escolher;S Marcar;T Backup da seleção;O Fechar
+X Choisir;S Cocher;T Tout sauvegarder;O Fermer
+X Escolher;S Marcar;T Backup de tudo;O Fechar
+Jeux PSP (ISO)
+Jogos de PSP (ISO)
+Jeux PSP et PS1 (EBOOT)
+Jogos de PSP e PS1 (EBOOT)
+Sauvegardes PSP et PS1
+Saves de PSP e PS1
+S Cocher;E Tout;T Sauvegarder la sélection;O Fermer
+S Marcar;E Tudo;T Backup da seleção;O Fechar
+S Cocher;E Tout;T Tout sauvegarder;O Fermer
+S Marcar;E Tudo;T Backup de tudo;O Fechar
+Sauvegarde copiée automatiquement
+Save copiado automaticamente
+Restitution impossible
+Não foi possível restaurar
+Sauvegarde plus récente
+Save mais recente
+Une sauvegarde plus récente a été trouvée dans le Partage. Voulez-vous la restituer ?
+Um save mais recente foi encontrado na pasta compartilhada. Restaurar?
+X Restituer et jouer;O Garder la mienne;T Annuler
+X Restaurar e jogar;O Manter o meu;T Cancelar
+Crée une bulle « Area Play Launcher » avec Adrenaline Bubble Manager
+Crie uma bolha "Area Play Launcher" com o Adrenaline Bubble Manager
+Copie de la sauvegarde en cours...
+Copiando o save...
+Jeux PSP sans bulle
+Jogos de PSP sem bolha
+Pour lancer vos ISO PSP sans bulle, Area Play a besoin d'une bulle de lancement :
+Para iniciar suas ISOs de PSP sem bolha, o Area Play precisa de uma bolha de inicialização:
+1. Dans Adrenaline Bubble Manager, créez une bulle pour n'importe quel jeu
+1. No Adrenaline Bubble Manager, crie uma bolha para qualquer jogo
+2. Relancez Area Play : il crée la bulle « Area Play Launcher » tout seul
+2. Abra o Area Play de novo: ele cria sozinho a bolha "Area Play Launcher"
+3. Réglages > Bibliothèque > Scanner la bibliothèque
+3. Configurações > Biblioteca > Escanear a biblioteca
+X Fermer;O Me le rappeler
+X Fechar;O Lembrar depois
+Bulle de lancement trouvée
+Bolha de inicialização encontrada
+Aides
+Ajuda
+
+# ---- Mise a jour, plugin de retour (1.2) ----
+Area Play Updater n'est pas installé
+Area Play Updater não está instalado
+
+Mise à jour %s disponible
+Atualização %s disponível
+
+Mise à jour %s prête
+Atualização %s pronta
+
+Mise à jour annulée
+Atualização cancelada
+
+Échec de la mise à jour
+Falha na atualização
+
+X Installer;O Plus tard
+X Instalar;O Mais tarde
+
+X Réessayer;O Plus tard
+X Tentar de novo;O Mais tarde
+
+Installation...
+Instalando...
+
+Téléchargement de la mise à jour %s
+Baixando a atualização %s
+
+Préparation de l'installation...
+Preparando a instalação...
+
+# ---- Transfert de jeux ----
+Transfert de jeux
+Transferência de jogos
+
+Déjà installé : supprime-le d'abord pour le remplacer
+Já instalado: exclua primeiro para substituir
+
+Système non pris en charge ici
+Sistema não suportado aqui
+
+Jeu Vita incomplet (sce_sys/package/head.bin manquant)
+Jogo de Vita incompleto (falta sce_sys/package/head.bin)
+
+Installation impossible (%08X)
+Falha na instalação (%08X)
+
+Pas de réponse de %s
+Sem resposta de %s
+
+Liste des fichiers impossible
+Não foi possível obter a lista de arquivos
+
+Lecture impossible : %s
+Não foi possível ler: %s
+
+Connexion perdue
+Conexão perdida
+
+Refusé par l'autre appareil
+Recusado pelo outro aparelho
+
+Fichier introuvable sur l'autre appareil
+Arquivo não encontrado no outro aparelho
+
+Installation impossible sur l'autre appareil
+Falha na instalação no outro aparelho
+
+Mémoire insuffisante
+Memória insuficiente
+
+Transfert arrêté
+Transferência parada
+
+%d jeux envoyés
+%d jogos enviados
+
+%d jeu envoyé
+%d jogo enviado
+
+%d jeux reçus
+%d jogos recebidos
+
+%d jeu reçu
+%d jogo recebido
+
+Transfert impossible
+Transferência impossível
+
+Jeu Vita : seulement vers une autre Vita
+Jogo de Vita: só para outro Vita
+
+%s : pas d'émulateur sur %s
+%s: sem emulador em %s
+
+cette console
+este console
+
+moins d'une minute
+menos de um minuto
+
+environ %d min
+cerca de %d min
+
+Réception : %s · %d %%
+Recebendo: %s · %d %%
+
+Choisis l'autre appareil. Il doit avoir Area Play ouvert sur ce même écran (Réglages › Réseau › Transfert de jeux).
+Escolha o outro aparelho. Ele precisa estar com o Area Play aberto nesta mesma tela (Configurações › Rede › Transferência de jogos).
+
+Saisir une adresse
+Digitar um endereço
+
+Si l'appareil n'apparaît pas
+Se o aparelho não aparecer
+
+Connexion...
+Conectando...
+
+Préparation de la liste des jeux...
+Preparando a lista de jogos...
+
+Recherche des appareils sur le Wi-Fi...
+Buscando aparelhos no Wi-Fi...
+
+Les deux appareils doivent être sur le même Wi-Fi. Fonctionne dans tous les sens, entre Vita et Android.
+Os dois aparelhos precisam estar no mesmo Wi-Fi. Funciona em todas as direções, entre Vita e Android.
+
+Ce qui passe : jeux rétro, jeux PSP et PS1 (ISO, CSO, EBOOT, même lancés par une bulle), jeux Vita seulement d'une Vita à une autre.
+O que dá para passar: jogos retrô, jogos de PSP e PS1 (ISO, CSO, EBOOT, mesmo iniciados por uma bolha), jogos de Vita só de um Vita para outro.
+
+X Se connecter;T Saisir une adresse;O Retour
+X Conectar;T Digitar um endereço;O Voltar
+
+Connecté à %s
+Conectado a %s
+
+Espace libre : ici %s · là-bas %s
+Espaço livre: aqui %s · lá %s
+
+Tous
+Todos
+
+L / R : console
+L / R: console
+
+Sur %s
+Em %s
+
+Cette console
+Este console
+
+Préparation...
+Preparando...
+
+Déjà là-bas
+Já está lá
+
+Cocher
+Marcar
+
+Recevoir
+Receber
+
+Envoyer
+Enviar
+
+Gauche / droite : liste
+Esquerda / direita: lista
+
+Envoyer %d jeux vers %s ?
+Enviar %d jogos para %s?
+
+Envoyer %d jeu vers %s ?
+Enviar %d jogo para %s?
+
+Recevoir %d jeux de %s ?
+Receber %d jogos de %s?
+
+Recevoir %d jeu de %s ?
+Receber %d jogo de %s?
+
+Taille
+Tamanho
+
+De
+De
+
+Vers
+Para
+
+Temps estimé
+Tempo estimado
+
+Espace libre après
+Espaço livre depois
+
+X Lancer le transfert;O Annuler
+X Iniciar a transferência;O Cancelar
+
+Déjà sur %s
+Já está em %s
+
+Remplacer le jeu qui y est déjà, ou le passer ?
+Substituir o jogo que já está lá ou pular?
+
+X Remplacer;S Passer;T Passer tous;O Annuler
+X Substituir;S Pular;T Pular todos;O Cancelar
+
+Envoi vers %s
+Enviando para %s
+
+Réception depuis %s
+Recebendo de %s
+
+Jeu %d sur %d
+Jogo %d de %d
+
+arrêt...
+parando...
+
+Jeu Vita : installé par la console une fois tous les fichiers arrivés.
+Jogo de Vita: instalado pelo console quando todos os arquivos chegarem.
+
+T Continuer en arrière-plan;O Arrêter
+T Continuar em segundo plano;O Parar
+Stats
+Estatísticas
+MES STATS
+MINHAS ESTATÍSTICAS
+Détails
+Detalhes
+%d min
+%d min
+%d h %02d
+%d h %02d
+%d h
+%d h
+1 jour
+1 dia
+%d jours
+%d dias
+Tous les paliers atteints
+Todos os níveis alcançados
+Passionné
+Apaixonado
+%d h de jeu
+%d h de jogo
+Fan absolu
+Fã absoluto
+%d h sur %s
+%d h em %s
+1 h sur un jeu
+1 h em um jogo
+Collectionneur
+Colecionador
+%d jeu lancé
+%d jogo iniciado
+%d jeux lancés
+%d jogos iniciados
+Régulier
+Constante
+%d jours d'affilée
+%d dias seguidos
+Rétro-voyageur
+Viajante retrô
+1 console
+1 console
+%d consoles
+%d consoles
+Marathonien
+Maratonista
+Session de %s
+Sessão de %s
+Prochain : %d h
+Próximo: %d h
+Prochain : %d jeux
+Próximo: %d jogos
+Prochain : %d jours
+Próximo: %d dias
+Prochain : %d consoles
+Próximo: %d consoles
+Prochain : %s
+Próximo: %s
+Tous
+Todos
+Temps
+Tempo
+Collection
+Coleção
+Régularité
+Constância
+Moments
+Momentos
+1 mois
+1 mês
+%d mois
+%d meses
+1 an
+1 ano
+%d ans
+%d anos
+1 fête
+1 feriado
+%d fêtes
+%d feriados
+prochain : %s
+próximo: %s
+Temps de jeu au total
+Tempo de jogo total
+Temps sur un seul jeu
+Tempo em um só jogo
+record %s
+recorde %s
+Plus longue session
+Sessão mais longa
+Journée de folie
+Dia de loucura
+Temps joué en une seule journée
+Tempo jogado em um só dia
+%d jeux
+%d jogos
+Jeux lancés
+Jogos iniciados
+Consoles jouées
+Consoles jogados
+Fan de console
+Fã de console
+Temps sur une seule console
+Tempo em um só console
+Touche-à-tout
+Faz-tudo
+Jeux joués plus d'une heure
+Jogos jogados por mais de uma hora
+Jours d'affilée
+Dias seguidos
+Fidèle
+Fiel
+Jours de jeu au total
+Dias de jogo no total
+%d parties
+%d partidas
+Noctambule
+Coruja
+Parties lancées entre minuit et 5 h
+Partidas iniciadas entre meia-noite e 5 h
+Lève-tôt
+Madrugador
+Parties lancées entre 5 h et 8 h
+Partidas iniciadas entre 5 h e 8 h
+Week-end
+Fim de semana
+Temps de jeu le week-end
+Tempo de jogo no fim de semana
+%d jeux retrouvés
+%d jogos redescobertos
+Archéologue
+Arqueólogo
+Relancer un jeu oublié depuis 6 mois
+Voltar a jogar um jogo esquecido há 6 meses
+Vétéran
+Veterano
+Ancienneté (depuis la première partie)
+Tempo de casa (desde a primeira partida)
+Jour de fête
+Dia de festa
+Jouer à Noël, au Nouvel An, à Pâques ou à Halloween
+Jogar no Natal, Ano-Novo, Páscoa ou Halloween
+Platine
+Platina
+Or
+Dourado
+Argent
+Prata
+Bronze
+Bronze
+RÉSUMÉ
+RESUMO
+CLASSEMENTS
+CLASSIFICAÇÕES
+PALIERS
+NÍVEIS
+HABITUDES
+HÁBITOS
+TU L'AS OUBLIÉ ?
+ESQUECEU DELE?
+BILAN
+RETROSPECTIVA
+Mes stats
+Minhas estatísticas
+Temps de jeu
+Tempo de jogo
+Série · record %d
+Sequência · recorde %d
+Parties · %s en moy.
+Partidas · %s em média
+Parties
+Partidas
+Aucune partie pour l'instant
+Nenhuma partida ainda
+Consoles les plus jouées
+Consoles mais jogados
+X : tous les trophées
+X: todos os troféus
+le matin
+de manhã
+l'après-midi
+à tarde
+le soir
+à noite
+la nuit
+de madrugada
+Pas encore de partie notée
+Nenhuma partida registrada ainda
+Tu joues surtout
+Você joga mais
+Matin
+Manhã
+Après-midi
+Tarde
+Soir
+Noite
+Nuit
+Madrugada
+Dimanche
+Domingo
+Lundi
+Segunda
+Mardi
+Terça
+Mercredi
+Quarta
+Jeudi
+Quinta
+Vendredi
+Sexta
+Samedi
+Sábado
+Jour préféré
+Dia favorito
+Record d'affilée
+Melhor sequência
+Partie moyenne
+Partida média
+%s t'attend
+%s está esperando você
+%s de jeu, plus lancé depuis %d jours.
+%s jogados, sem abrir há %d dias.
+Relancer
+Jogar de novo
+Ton année de jeu est prête
+Seu ano de jogos está pronto
+Ton jeu de l'année, ton podium et plus encore
+Seu jogo do ano, seu pódio e muito mais
+Voir le bilan
+Ver a retrospectiva
+Trophées
+Troféus
+Paliers atteints
+Níveis alcançados
+C Famille
+C Categoria
+À débloquer
+A desbloquear
+Bronze, argent puis or au fil des paliers · Platine : le dernier palier
+Bronze, prata e depois ouro a cada nível · Platina: o último nível
+TON ANNÉE SUR AREA PLAY
+SEU ANO NO AREA PLAY
+Prêt à revivre tes meilleurs moments ?
+Pronto para reviver seus melhores momentos?
+CETTE ANNÉE, TU AS JOUÉ
+ESTE ANO, VOCÊ JOGOU
+soit 1 jour complet
+ou seja, 1 dia inteiro
+soit %d jours complets
+ou seja, %d dias inteiros
+TON JEU DE L'ANNÉE
+SEU JOGO DO ANO
+%s · ta 1re place de l'année
+%s · seu nº 1 do ano
+TA CONSOLE DE L'ANNÉE
+SEU CONSOLE DO ANO
+%s sur %s de jeu cette année
+%s de %s de jogo este ano
+TA PLUS LONGUE SESSION
+SUA SESSÃO MAIS LONGA
+janvier
+janeiro
+février
+fevereiro
+mars
+março
+avril
+abril
+mai
+maio
+juin
+junho
+juillet
+julho
+août
+agosto
+septembre
+setembro
+octobre
+outubro
+novembre
+novembro
+décembre
+dezembro
+%s, de %s à %s
+%s, das %s às %s
+TON TOP %d
+SEU TOP %d
+%d, C'ÉTAIT
+%d FOI
+Une sacrée année !
+Que ano!
+Merci d'avoir joué avec Area Play. Rendez-vous en %d !
+Obrigado por jogar com o Area Play. Até %d!
+Tu retrouves ce bilan dans Stats
+Você encontra esta retrospectiva em Estatísticas
+L Précédent;X Fermer
+L Anterior;X Fechar
+X Fermer
+X Fechar
+L Précédent;X Suivant;O Fermer
+L Anterior;X Próximo;O Fechar
+X Suivant;O Fermer
+X Próximo;O Fechar
+Bulle « Area Play Launcher » installée : vos ISO PSP sont prêts
+Bolha "Area Play Launcher" instalada: suas ISOs de PSP estão prontas
+Bulle de lancement : installation impossible (voir log.txt)
+Bolha de inicialização: falha na instalação (veja log.txt)
+Transfert en cours : garde cet écran ouvert jusqu'à la fin
+Transferência em andamento: deixe esta tela aberta até o fim
+Réception d'un jeu
+Recebendo um jogo
+Envoi d'un jeu vers l'autre appareil
+Enviando um jogo para o outro aparelho
+%s reçus
+%s recebidos
+Le transfert se commande depuis l'autre appareil. Garde cet écran ouvert jusqu'à la fin.
+A transferência é controlada pelo outro aparelho. Deixe esta tela aberta até o fim.
+Le transfert se commande depuis l'autre appareil.
+A transferência é controlada pelo outro aparelho.
+Ne peut pas être fermée : elle se fermera seule à la fin du transfert.
+Não pode ser fechada: ela fecha sozinha no fim da transferência.
+Jeux reçus : Réglages › Scanner la bibliothèque pour les voir
+Jogos recebidos: Configurações › Escanear a biblioteca para vê-los
+Reçu à l'instant : scanne la bibliothèque pour pouvoir l'envoyer
+Acabou de chegar: escaneie a biblioteca para poder enviá-lo
+L'autre appareil a quitté le transfert
+O outro aparelho saiu da transferência
+Des jeux ont été reçus
+Jogos foram recebidos
+Scanner la bibliothèque maintenant pour les voir ? Avec beaucoup de jeux, ça peut prendre un moment. Tu peux aussi le faire plus tard (Réglages › Scanner la bibliothèque).
+Escanear a biblioteca agora para vê-los? Com muitos jogos, pode demorar um pouco. Você também pode fazer isso depois (Configurações › Escanear a biblioteca).
+Scanner maintenant
+Escanear agora
+Plus tard
+Mais tarde
+encore %d min
+faltam %d min
+encore %d s
+faltam %d s
+Supprimer ce jeu...
+Excluir este jogo...
+Supprimer ce jeu ?
+Excluir este jogo?
+« %s » : %s libérés.
+"%s": %s liberados.
+Définitif. Les sauvegardes sont gardées.
+Definitivo. Os saves são mantidos.
+Désinstallé. Les sauvegardes sont gardées.
+Desinstalado. Os saves são mantidos.
+Désinstallation...
+Desinstalando...
+Suppression...
+Excluindo...
+Jeu supprimé
+Jogo excluído
+Suppression impossible (%08X)
+Não foi possível excluir (%08X)
+Désinstallation impossible (%08X)
+Não foi possível desinstalar (%08X)
+Ce jeu ne peut pas être supprimé d'ici
+Este jogo não pode ser excluído daqui
+Ajouter un système
+Adicionar um sistema
+# ---- 1.4 : vue Vitrine, SteamGridDB ----
+Vitrine
+Vitrine
+Images SteamGridDB...
+Imagens do SteamGridDB...
+Clé SteamGridDB
+Chave do SteamGridDB
+Teinte selon le jeu
+Tom conforme o jogo
+Zoom lent sur la bannière
+Zoom lento no banner
+Cadre des tuiles
+Moldura dos blocos
+Aucune clé
+Sem chave
+Clé refusée
+Chave recusada
+Vue Vitrine
+Vista Vitrine
+Refusée
+Recusada
+Clé SteamGridDB enregistrée
+Chave do SteamGridDB salva
+Clé SteamGridDB retirée
+Chave do SteamGridDB removida
+Clé invalide : 32 caractères, chiffres et lettres a à f
+Chave inválida: 32 caracteres, números e letras de a a f
+32 caractères (steamgriddb.com › Préférences › API)
+32 caracteres (steamgriddb.com › Preferências › API)
+Bannière
+Banner
+Logo
+Logo
+Aucun jeu trouvé sur SteamGridDB : essaie l'onglet Jeu ou renomme le jeu.
+Nenhum jogo encontrado no SteamGridDB: tente a aba Jogo ou renomeie o jogo.
+Ajoute ta clé SteamGridDB (Réglages › Bibliothèque).
+Adicione sua chave do SteamGridDB (Configurações › Biblioteca).
+Aucune image pour ce jeu.
+Nenhuma imagem para este jogo.
+Échec du téléchargement
+Falha no download
+Jeu changé : images mises à jour
+Jogo alterado: imagens atualizadas
+Images : ajoute ta clé SteamGridDB (Réglages › Bibliothèque)
+Imagens: adicione sua chave do SteamGridDB (Configurações › Biblioteca)
+Bibliothèque › SteamGridDB
+Biblioteca › SteamGridDB
+AFFICHAGE : VITRINE
+EXIBIÇÃO: VITRINE
+X Appliquer;C Onglet;O Retour
+X Aplicar;C Aba;O Voltar
+X Appliquer;C Onglet;. Gauche / Droite : choisir;O Retour
+X Aplicar;C Aba;. Esquerda / Direita: escolher;O Voltar

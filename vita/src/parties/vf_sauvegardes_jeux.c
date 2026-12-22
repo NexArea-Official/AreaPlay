@@ -973,9 +973,21 @@ static void sv_stat_forget(const Game *g) {
 static int sv_status(Game *g) {
   if (!(g >= all_apps && g < all_apps + MAX_TOTAL)) return 1;
   signed char *c = &sv_stat[g - all_apps];
+  char key[24], v[2];
+  snprintf(key, sizeof(key), "sv:%s", g->id); /* dernier etat connu (custom.txt) : affiche tout de suite, meme avant la lecture */
   if (*c == 0 && !svl_open && !sv_auto_busy) { /* l'ecran Sauvegardes ouvert utilise sv_* : pas de lecture en meme temps */
     int st = sv_game_has(g) ? sv_saved_state() : -1;
     *c = (signed char)(st < 0 ? 1 : st ? 2 : 3);
+    const char *k = custom_get(key);
+    if (!k || k[0] != '0' + *c) {
+      v[0] = (char)('0' + *c); v[1] = 0;
+      custom_set(key, *c == 1 ? NULL : v);
+      custom_save();
+    }
+  }
+  if (*c == 0) {
+    const char *k = custom_get(key);
+    return k && k[0] >= '1' && k[0] <= '3' ? k[0] - '0' : 0;
   }
   return *c;
 }

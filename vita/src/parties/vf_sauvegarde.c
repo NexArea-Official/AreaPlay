@@ -36,10 +36,10 @@ static struct {
 } settings_keys[] = {
     {"fond_dynamique", &opt_backdrop, 2}, {"reflets", &opt_gloss, 2},       {"theme", &opt_theme, 64},
     {"accent", &opt_accent, ACCENT_COUNT}, {"vue", &view_default, VIEW_COUNT}, {"identifiant", &opt_show_id, 2},
-    {"tri", &opt_sort, 3},                 {"tuiles_systemes", &opt_sys_mode, 3}, {"voile_fond_ecran", &opt_wall_dim, 3},
+    {"tri", &opt_sort, 3},                 {"tuiles_systemes", &opt_sys_mode, 4}, {"voile_fond_ecran", &opt_wall_dim, 3},
     {"anticrenelage", &opt_msaa, 2},       {"compteur_images", &opt_fps, 2},
     {"fond_image_agrandie", &opt_bd_icon, 2}, {"sons", &opt_sound, 4}, {"region_jaquettes", &opt_region, 4},
-    {"neige", &opt_snow, 2}, {"retour_apres_jeu", &opt_return, 2},
+    {"neige", &opt_snow, 2}, {"sgdb_teinte", &opt_sg_tint, 2}, {"sgdb_zoom", &opt_sg_zoom, 2}, {"cadre_tuiles", &opt_tile_frame, 2}, {"retour_apres_jeu", &opt_return, 2},
     {"maj_auto", &opt_upd_check, 2}, {"maj_installer_auto", &opt_upd_install, 2}, {"fond_demarrage", &opt_splash_bg, 2},               {"noel_propose", &xmas_asked, 10000}, {"noel_theme_avant", &xmas_prev, 10000}};
 
 static void settings_save(void) {
@@ -103,6 +103,9 @@ static void change_setting(int row, int dir) {
   case SR_BD_ICON: opt_bd_icon = !opt_bd_icon; break;
   case SR_SOUND: opt_sound = (opt_sound + dir + 4) % 4; break;
   case SR_REGION: opt_region = (opt_region + dir + 4) % 4; break;
+  case SR_SGDB_TINT: opt_sg_tint = !opt_sg_tint; break;
+  case SR_SGDB_ZOOM: opt_sg_zoom = !opt_sg_zoom; break;
+  case SR_TILE_FRAME: opt_tile_frame = !opt_tile_frame; break;
   case SR_LANG: lang_set((lang_index() + dir + lang_count) % lang_count); break;
   case SR_MSAA: opt_msaa = !opt_msaa; break; /* pris en compte au prochain demarrage */
   case SR_SNOW: opt_snow = !opt_snow; break;
@@ -120,7 +123,7 @@ static void change_setting(int row, int dir) {
       if (!view_user[i]) view_of[i] = view_default; /* les menus ou tu as choisi une vue la gardent */
     last_view_ctx = -2; /* forcer la relecture de la vue du menu courant */
     break;
-  case SR_SYS_MODE: opt_sys_mode = (opt_sys_mode + dir + 3) % 3; break;
+  case SR_SYS_MODE: opt_sys_mode = (opt_sys_mode + dir + 4) % 4; break;
   case SR_WALL_DIM: opt_wall_dim = (opt_wall_dim + dir + 3) % 3; break;
   case SR_SORT:
     opt_sort = (opt_sort + dir + 3) % 3;

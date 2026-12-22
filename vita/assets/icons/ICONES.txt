@@ -55,6 +55,24 @@ scanner.png             Scanner la bibliotheque                           ico_7.
 telecharger.png         Telecharger jaquettes et fonds                    ico_10.png
 supprimer.png           Supprimer (bibliotheque, collection)              ico_8.png
 
+Autres reglages
+animation_theme.png     Animation du theme                                -
+langue.png              Langue / Language                                 -
+emulateurs.png          Emulateurs                                        -
+region.png              Region des jaquettes                              -
+adresse_ip.png          Reseau > Adresse IP                               -
+test_connexion.png      Reseau > Tester la connexion                      -
+transfert_wifi.png      Reseau > Transfert Wi-Fi                          -
+transfert_jeux.png      Reseau > Transfert de jeux                        -
+systeme.png             Groupe "Systeme"                                  -
+mise_a_jour.png         Mise a jour                                       -
+chercher_demarrage.png  Chercher au demarrage                             -
+installer_auto.png      Installer automatiquement                         -
+nouveautes.png          Nouveautes                                        -
+stockage.png            Stockage                                          -
+fond_demarrage.png      Fond d'ecran demarrage                            -
+aides.png               Aides                                             -
+
 Options d'un jeu (SELECT), fiches
 jouer.png               Jouer / nombre de lancements                      ico_13.png
 fermer.png              Fermer                                            ico_14.png

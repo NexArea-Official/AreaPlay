@@ -522,13 +522,17 @@ static void draw_menu(void) {
 
   /* colonne de droite : les options */
   static const char *items[MI_COUNT] = {"Jouer", "Favori", "Collections", "Catégorie", "Renommer...",
-                                        "Jaquette et fond...", "Autre version de la jaquette...",
-                                        "Télécharger jaquette et fond", "Sauvegardes...", "Masquer ce jeu"};
-  static const int icons[MI_COUNT] = {13, -1, 19, 16, ICO_ID, 0, ICO_DOWNLOAD, 10, ICO_BACKDROP, 6};
+                                        "Jaquette et fond...", "Autre version de la jaquette...", "Images SteamGridDB...",
+                                        "Télécharger jaquette et fond", "Sauvegardes...", "Masquer ce jeu",
+                                        "Supprimer ce jeu..."};
+  static const int icons[MI_COUNT] = {13, -1, 19, 16, ICO_ID, 0, ICO_DOWNLOAD, ICO_DOWNLOAD, 10, ICO_BACKDROP, 6, ICO_DELETE};
   float ox = x + 268, ow = w - 268 - 24;
+  int nrows = 0;
+  for (int i = 0; i < MI_COUNT; ++i) nrows += menu_has(i);
+  float pitch = fminf(37.0f, (h - 18 - 34) / (float)(nrows ? nrows : 1)); /* toutes les lignes au-dessus des aides */
   for (int i = 0, row = 0; i < MI_COUNT; ++i) {
     if (!menu_has(i)) continue;
-    float ry = y + 18 + row++ * 37, rh = 32;
+    float ry = y + 18 + row++ * pitch, rh = pitch - 5;
     int sel = i == menu_sel;
     if (sel) glow(ox, ry, ow, rh, 12, 1.0f, 1.0f);
     round_card(ox, ry, ow, rh, 12, sel ? T.sel_fill : with_alpha(T.bg, 120), sel ? T.acc : T.card_border, 1.0f);
@@ -559,6 +563,7 @@ static void draw_menu(void) {
       draw_tri(rxx - 24 - tw - 14 - 10, my, 10, 14, -1, T.text_soft);
     }
   }
+  draw_hints((int)ox + 8, (int)(y + h - 16), FS_SMALL, T.muted, "X Valider;. Gauche / Droite : régler;O Fermer");
 }
 
 /* ======================================================================
@@ -590,8 +595,11 @@ static void unhide_all(void) {
   lists_changed = 1;
 }
 
+static void tf_size(long long b, char *out, int n); /* vf_transfert.c */
 static int conf_open, conf_kind; /* conf_kind : 0 = supprimer la bibliotheque, 1 = quitter, 2 = supprimer une collection */
 static int conf_arg;             /* collection a supprimer (conf_kind 2) */
+static Game *conf_game;          /* jeu a supprimer de la carte (conf_kind 7) */
+static long long conf_size;      /* place liberee (conf_kind 7) */
 
 /* Efface la liste memorisee : il faut ensuite lancer "Scanner la bibliotheque".
  * Les choix de l'utilisateur (images, categories, jeux masques, noms) sont gardes. */
@@ -672,6 +680,16 @@ static void draw_confirm(void) {
     t1 = "Installer le plugin de retour ?";
     l1 = "Une ligne est ajoutée à config.txt (copie gardée).";
     l2 = "La console redémarrera ensuite.";
+  } else if (conf_kind == 7 && conf_game) { /* supprimer un jeu de la carte (SELECT > Supprimer ce jeu) */
+    static char l7[96], l7b[96];
+    char nm[48], sz[24];
+    fit_text(ST_REG, FS_BODY, conf_game->name, 260, nm, sizeof(nm));
+    tf_size(conf_size, sz, sizeof(sz));
+    t1 = "Supprimer ce jeu ?";
+    snprintf(l7, sizeof(l7), L("« %s » : %s libérés."), nm, sz);
+    l1 = l7;
+    snprintf(l7b, sizeof(l7b), "%s", L(conf_game->src_path[0] ? "Définitif. Les sauvegardes sont gardées." : "Désinstallé. Les sauvegardes sont gardées."));
+    l2 = l7b;
   } else if (conf_kind == 3) { /* retirer un systeme ajoute (START sur sa tuile) */
     char nm[48];
     fit_text(ST_REG, FS_BODY, conf_arg >= 0 && conf_arg < MAX_CUSTOM_SYS ? slot_name[conf_arg] : "", 300, nm, sizeof(nm));
@@ -904,11 +922,13 @@ static int aide_iso_present(void) {
 }
 
 /* Appele a chaque image : une fois l'appli ouverte, regarde une seule fois s'il faut l'aide. */
+static int lc_maybe_start(void); /* vf_launcher.c */
 static void aide_check(void) {
   if (aide_checked || g_intro > 0.0f) return;
   aide_checked = 1;
-  if (file_exists(AIDE_LAUNCHER_FLAG) || adr_relay_id()[0] || !aide_iso_present()) return;
-  aide_open = 1;
+  if (adr_relay_id()[0] || !aide_iso_present()) return;
+  if (lc_maybe_start()) return; /* une bulle ABM existe : Area Play cree la bulle de lancement lui-meme */
+  if (!file_exists(AIDE_LAUNCHER_FLAG)) aide_open = 1;
 }
 
 static void aide_input(unsigned pressed) {
@@ -931,7 +951,7 @@ static void aide_draw(void) {
   ty += 26 * draw_wrapped(ST_REG, (int)x + 28, ty, FS_BODY, (int)w - 56, 3, 26, T.text_soft,
                           "Pour lancer vos ISO PSP sans bulle, Area Play a besoin d'une bulle de lancement :");
   static const char *steps[] = {"1. Dans Adrenaline Bubble Manager, créez une bulle pour n'importe quel jeu",
-                                "2. Renommez-la « Area Play Launcher »",
+                                "2. Relancez Area Play : il crée la bulle « Area Play Launcher » tout seul",
                                 "3. Réglages > Bibliothèque > Scanner la bibliothèque"};
   ty += 12;
   for (int i = 0; i < 3; ++i) ty += 26 * draw_wrapped(ST_REG, (int)x + 28, ty, FS_BODY, (int)w - 56, 2, 26, T.acc_text, steps[i]) + 8;

@@ -739,6 +739,7 @@ static void tool_rmtree(const char *dir) {
 }
 
 static volatile int tool_state; /* 0 rien a faire, 1 installe, 2 mis a jour, -1 echec */
+static volatile int tool_busy;  /* verification / installation en cours (la bulle de lancement attend) */
 /* Charge l'installateur du systeme (promoter). Il s'appuie sur la bibliotheque d'interface (PAF) : chargee avant,
  * avec son tas, une seule fois. Aussi pour desinstaller un jeu (Stockage). */
 static int promoter_load(void) {
@@ -831,14 +832,20 @@ static int tool_thread(SceSize args, void *argp) {
   tool_state = ok ? 1 : -1;
   return 0;
 }
+static int tool_thread_w(SceSize a, void *b) {
+  tool_thread(a, b);
+  tool_busy = 0;
+  return 0;
+}
 static void tool_start(void) {
-  SceUID th = sceKernelCreateThread("ap_updater", tool_thread, 0x10000100, 0x10000, 0, 0, NULL);
+  tool_busy = 1;
+  SceUID th = sceKernelCreateThread("ap_updater", tool_thread_w, 0x10000100, 0x10000, 0, 0, NULL);
   int r = th >= 0 ? sceKernelStartThread(th, 0, NULL) : th;
   if (r < 0) { /* pas de fil : tout de suite */
     char l[80];
     snprintf(l, sizeof(l), "updater : fil impossible (%08X), verification directe", (unsigned)r);
     log_line(l);
-    tool_thread(0, NULL);
+    tool_thread_w(0, NULL);
   }
 }
 /* Fil principal : message une fois l'Updater installe. */

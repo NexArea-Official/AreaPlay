@@ -2,6 +2,25 @@
 
 All notable changes to Area Play. **1.0** is the first public release. Area Play was developed privately under the name *VitaFlow* (versions 1.x to 6.0); that history is summarised below.
 
+## 1.3
+
+### Added
+- **Showcase view** (□ to change the view): the selected game's banner in large with its logo, the covers in a row below, a tint taken from the banner and a slow zoom (both optional). Images come from [SteamGridDB](https://www.steamgriddb.com) with your own free API key (*Settings ▸ Library ▸ SteamGridDB*), downloaded once for the whole library and reduced so they show at once.
+- **SteamGridDB images…** in a game's SELECT menu: covers, banners and logos side by side in tabs, plus a *Game* tab when the name was not found.
+- **Systems as a carousel:** the console in large with its name and stats, the others faded. **Tile frame** optional.
+- **My stats** (left menu): play time, most played games and consoles, milestones, habits, forgotten games, 16 trophies (platinum on the last tier), and a **year in review** in 7 screens, opened by itself from 20 December.
+- **Game transfer** between Area Play devices on the same Wi-Fi (*Settings ▸ Network ▸ Game transfer*, or the quick menu): search, both lists side by side, "Already there", Replace / Skip, progress, runs in the background. Retro games, PSP ISO / CSO, and PS Vita games installed on arrival.
+- **"Area Play Launcher" bubble created by itself** from an Adrenaline Bubble Manager bubble already on the console (own name, icon and LiveArea). The help window only shows when there is no ABM bubble.
+- **Spanish, German, Italian and Portuguese (Brazil)**, picked from the console language. These translations were made with the help of an AI: corrections are welcome in an [issue](../../issues).
+- **Delete a game** from its SELECT menu.
+
+### Improved
+- One icon for each setting; Veil and Scanner icons redrawn.
+- Save status ("Up to date" / "Not up to date") shown at once with the last known state.
+- Storage bar shown as a percentage of the memory card.
+- A theme can bring its own wallpaper (Christmas): choosing it sets its wallpaper, leaving it puts the previous one back.
+- About: SteamGridDB credit.
+
 ## 1.2
 
 ### Added

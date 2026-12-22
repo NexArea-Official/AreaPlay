@@ -155,7 +155,7 @@ static Game *coll_ptrs[MAX_COLL][MAX_APPS];
 static int coll_cnt[MAX_COLL];
 
 /* Pages du menu de gauche */
-enum { PG_HOME = 0, PG_GAMES = 1, PG_HB = 2, PG_SETTINGS = 3, PG_FAV = 4, PG_COLL = 5, PG_SEARCH = 6 };
+enum { PG_HOME = 0, PG_GAMES = 1, PG_HB = 2, PG_SETTINGS = 3, PG_FAV = 4, PG_COLL = 5, PG_SEARCH = 6, PG_STATS = 7 };
 
 /* Icones (fichiers remplacables, voir ico_get et assets/icons/ICONES.txt). Les numeros 0 a 23
  * sont ceux des versions precedentes (fichiers ico_<numero>.png toujours acceptes). */
@@ -164,17 +164,19 @@ enum {
   ICO_SORT, ICO_DOWNLOAD, ICO_UNUSED11, ICO_LIBRARY, ICO_PLAY, ICO_CLOSE, ICO_CLOCK, ICO_KIND, ICO_WALL,
   ICO_DIM, ICO_COLL, ICO_BTN_CROSS, ICO_BTN_CIRCLE, ICO_BTN_SQUARE, ICO_BTN_TRIANGLE, ICO_SYS_TILES,
   ICO_MSAA, ICO_FPS, ICO_BD_ICON, ICO_SEARCH, ICO_SOUND, ICO_QUIT, ICO_M_HOME, ICO_M_GAMES, ICO_M_HB,
-  ICO_M_SETTINGS, ICO_M_FAV, ICO_M_COLL, ICO_M_SEARCH, ICO_FAV, ICO_FAV_EMPTY, ICO_N
+  ICO_M_SETTINGS, ICO_M_FAV, ICO_M_COLL, ICO_M_SEARCH, ICO_FAV, ICO_FAV_EMPTY,
+  ICO_LANG, ICO_ANIM, ICO_EMUS, ICO_REGION, ICO_IP, ICO_NET_TEST, ICO_WIFI_XFER, ICO_GAME_XFER, ICO_UPD,
+  ICO_NEWS, ICO_UPD_AUTO, ICO_UPD_INSTALL, ICO_STORAGE, ICO_SYSTEM, ICO_SPLASH, ICO_HELP, ICO_N
 };
-static int rail_ids[7], rail_n;
+static int rail_ids[8], rail_n;
 static int rail_pos(int pg) {
   for (int i = 0; i < rail_n; ++i)
     if (rail_ids[i] == pg) return i;
   return 0;
 }
-static const char *menu[] = {"Accueil", "Jeux", "Homebrews", /* pastille de 142 de large : le pluriel tient */ "Réglages", "Favoris", "Collections", "Recherche"};
-static const char *header_names[] = {"APERÇU", "JEUX", "HOMEBREWS", "RÉGLAGES", "FAVORIS", "COLLECTIONS", "RECHERCHE"};
-static const char *view_names[VIEW_COUNT] = {"Carrousel", "Grille", "Liste", "Catalogue"};
+static const char *menu[] = {"Accueil", "Jeux", "Homebrews", /* pastille de 142 de large : le pluriel tient */ "Réglages", "Favoris", "Collections", "Recherche", "Stats"};
+static const char *header_names[] = {"APERÇU", "JEUX", "HOMEBREWS", "RÉGLAGES", "FAVORIS", "COLLECTIONS", "RECHERCHE", "MES STATS"};
+static const char *view_names[VIEW_COUNT] = {"Carrousel", "Grille", "Liste", "Catalogue", "Vitrine"};
 
 /* Couleurs d'accent proposees dans Reglages */
 static const struct {
@@ -216,8 +218,8 @@ static vita2d_pgf *g_pgf;
 
 /* Une police chargee PAR taille et PAR style : le cache de lettres de vita2d
  * abime les glyphes quand une meme police sert plusieurs tailles. */
-#define FONT_SIZES 4
-static const int font_sizes[FONT_SIZES] = {FS_BODY, FS_SECTION, FS_TITLE, FS_HERO};
+#define FONT_SIZES 5
+static const int font_sizes[FONT_SIZES] = {15, FS_BODY, FS_SECTION, FS_TITLE, FS_HERO}; /* 15 : petit texte (Mes stats) */
 static vita2d_font *fonts[2][FONT_SIZES]; /* [0] = regulier, [1] = gras */
 
 /* Options (modifiables dans Reglages, sauvegardees dans ux0:data/AreaPlay) */
@@ -227,8 +229,10 @@ static int opt_theme = 0;    /* index dans themes[] (0 sombre, 1 clair, ...) */
 static int opt_accent = 0;   /* index dans accents[]                      */
 static int opt_sort = 0;           /* 0 = A-Z, 1 = recents, 2 = favoris d'abord */
 static const char *sort_names[3] = {"A-Z", "Récents", "Favoris d'abord"};
-static int opt_sys_mode;  /* tuiles du choix de systeme : 0 = 3 par ligne, 1 = 4 par ligne, 2 = 2 lignes */
-static const char *sys_mode_names[3] = {"3 par ligne", "4 par ligne", "2 lignes"};
+static int opt_sg_tint = 1, opt_sg_zoom = 1; /* Vitrine : teinte selon le jeu, zoom lent sur la banniere */
+static int opt_tile_frame = 1;            /* tuiles des systemes et collections : fond et contour */
+static int opt_sys_mode;  /* tuiles du choix de systeme : 0 = 3 par ligne, 1 = 4 par ligne, 2 = 2 lignes, 3 = carrousel */
+static const char *sys_mode_names[4] = {"3 par ligne", "4 par ligne", "2 lignes", "Carrousel"};
 static int opt_view = VIEW_TILE;  /* vue du menu affiche en ce moment */
 static int cat_grid;               /* vue Catalogue : 0 = carrousel, 1 = grille */
 static float cat_t;                /* vue Catalogue : avancement de la transition vers la grille (0 a 1) */
@@ -460,10 +464,12 @@ static void lang_init(void) {
     code[n > 0 ? n : 0] = 0;
     for (char *q = code; *q; ++q)
       if (*q == '\r' || *q == '\n' || *q == ' ') *q = 0;
-  } else { /* pas encore choisie : francais si la console est en francais, sinon anglais */
+  } else { /* pas encore choisie : langue de la console si Area Play l'a, sinon anglais */
     int sys = 1;
-    if (sceRegMgrGetKeyInt("/CONFIG/SYSTEM", "language", &sys) < 0 || sys != 2 /* SCE_SYSTEM_PARAM_LANG_FRENCH */)
-      snprintf(code, sizeof(code), "en");
+    if (sceRegMgrGetKeyInt("/CONFIG/SYSTEM", "language", &sys) < 0) sys = 1;
+    /* SCE_SYSTEM_PARAM_LANG : 2 francais, 3 espagnol, 4 allemand, 5 italien, 7 portugais, 17 portugais (Bresil) */
+    const char *c = sys == 2 ? "" : sys == 3 ? "es" : sys == 4 ? "de" : sys == 5 ? "it" : (sys == 7 || sys == 17) ? "pt" : "en";
+    snprintf(code, sizeof(code), "%s", c);
   }
   lang_load(code);
 }

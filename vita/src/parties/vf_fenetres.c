@@ -138,9 +138,10 @@ static void draw_wp_picker(void) {
 static int menu_open, menu_sel;
 static Game *menu_game;
 /* Options du jeu (SELECT). Pas de ligne Fermer : O ferme. Sauvegardes : seulement si le jeu en a (menu_saves). */
-enum { MI_PLAY, MI_FAV, MI_COLL, MI_KIND, MI_RENAME, MI_IMAGE, MI_ALTCOVER, MI_DL, MI_SAVES, MI_HIDE, MI_COUNT };
+enum { MI_PLAY, MI_FAV, MI_COLL, MI_KIND, MI_RENAME, MI_IMAGE, MI_ALTCOVER, MI_SGDB, MI_DL, MI_SAVES, MI_HIDE, MI_DELETE, MI_COUNT };
 static int menu_saves; /* 1 = le jeu du menu a une sauvegarde (calcule a l'ouverture du menu) */
-static int menu_has(int i) { return i != MI_SAVES || menu_saves; }
+static int menu_can_del; /* le jeu de la fiche peut etre supprime de la carte (gd_can) */
+static int menu_has(int i) { return (i != MI_SAVES || menu_saves) && (i != MI_DELETE || menu_can_del); }
 static int lists_changed; /* les listes ont change : on replace la selection */
 
 static void set_kind(Game *g, int nk) {
@@ -407,7 +408,7 @@ static int kb_cur; /* curseur : position (en octets) dans kb_text */
 #define KB_I(s) ((s) % 16)
 
 /* Ce que le texte saisi va devenir. */
-enum { KB_SYSTEM = 0, KB_COLL_NEW, KB_COLL_NEW_GAME, KB_COLL_RENAME, KB_SEARCH, KB_GAME_RENAME };
+enum { KB_SYSTEM = 0, KB_COLL_NEW, KB_COLL_NEW_GAME, KB_COLL_RENAME, KB_SEARCH, KB_GAME_RENAME, KB_XF_ADDR, KB_SGDB_KEY };
 static int kb_mode, kb_arg;
 static Game *kb_game; /* KB_GAME_RENAME : jeu renomme */
 
@@ -424,16 +425,16 @@ static void kb_start_ex(int mode, int arg, const char *initial) {
   kb_mode = mode;
   kb_arg = arg;
   kb_sel = 0;
-  kb_page = 0;
+  kb_page = mode == KB_XF_ADDR ? 1 : 0; /* adresse : page des chiffres */
   kb_focus = 0;
   kb_res_sel = 0;
-  kb_caps = kb_text[0] == 0 && mode != KB_SEARCH; /* un nom commence par une majuscule */
+  kb_caps = kb_text[0] == 0 && mode != KB_SEARCH && mode != KB_SGDB_KEY; /* un nom commence par une majuscule */
   kb_open = 1;
 }
 static void kb_start(void) { kb_start_ex(KB_SYSTEM, 0, NULL); }
 /* Insere au curseur. */
 static void kb_append(const char *t) {
-  size_t l = strlen(kb_text), a = strlen(t), max = kb_mode == KB_GAME_RENAME ? 60 : 24;
+  size_t l = strlen(kb_text), a = strlen(t), max = kb_mode == KB_GAME_RENAME ? 60 : kb_mode == KB_SGDB_KEY ? 40 : 24;
   if (l + a > max) return;
   for (int i = (int)l; i >= kb_cur; --i) kb_text[i + a] = kb_text[i]; /* decale la suite (avec le 0 final) */
   memcpy(kb_text + kb_cur, t, a);
@@ -679,9 +680,9 @@ static void draw_keyboard(void) {
   modal_panel(x, y, w, h, 215);
   draw_text(ST_SEMI, (int)x + 28, (int)y + 42, FS_SECTION, T.text,
             kb_mode == KB_SYSTEM ? "Nom du système" : kb_mode == KB_COLL_RENAME ? "Renommer la collection"
-            : kb_mode == KB_GAME_RENAME ? "Renommer le jeu" : "Nom de la collection");
+            : kb_mode == KB_GAME_RENAME ? "Renommer le jeu" : kb_mode == KB_SGDB_KEY ? "Clé SteamGridDB" : "Nom de la collection");
   kb_draw_field(x + 28, y + 62, w - 56, 46,
-                kb_mode == KB_GAME_RENAME ? "Vide = nom d'origine" : "Tape un nom...");
+                kb_mode == KB_GAME_RENAME ? "Vide = nom d'origine" : kb_mode == KB_SGDB_KEY ? "32 caractères (steamgriddb.com › Préférences › API)" : "Tape un nom...");
   kb_draw_keys(x + 28, y + 124, w - 56, 56);
   /* aides des touches : dans le pied de page, comme pour la recherche */
 }

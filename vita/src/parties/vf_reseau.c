@@ -291,6 +291,28 @@ static void lr_img_url(char *out, int n, int sys, const char *art, const char *n
   else snprintf(out, n, "http://thumbnails.libretro.com/%s/%s/%s", bg_folder[sys], art, enc);
 }
 
+/* Depots GitHub : une image peut etre un lien symbolique (551 jaquettes PS1 : "Fear Effect (USA) (Disc 1)" ->
+ * "Fear Effect (USA).png") ; le fichier recu est alors le nom de l'image visee. 1 = out recoit son adresse. */
+static int lr_link(const char *url, const unsigned char *b, int len, char *out, int n) {
+  if (!lr_gh || len <= 4 || len > 300 || b[0] == 0x89) return 0;
+  char t[320], enc[400];
+  int o = 0;
+  for (int i = 0; i < len && o < (int)sizeof(t) - 1; ++i) {
+    if (b[i] == '\r' || b[i] == '\n') break;
+    if (b[i] < 32) return 0;
+    t[o++] = (char)b[i];
+  }
+  t[o] = 0;
+  const char *nm = strrchr(t, '/');
+  nm = nm ? nm + 1 : t;
+  if (!ends_with_ci(nm, ".png")) return 0;
+  const char *sl = strrchr(url, '/');
+  if (!sl) return 0;
+  url_enc(nm, enc, sizeof(enc));
+  snprintf(out, n, "%.*s/%s", (int)(sl - url), url, enc);
+  return 1;
+}
+
 /* Console d'une ROM, pour ses images : coeur choisi pour le systeme, precise par l'extension du fichier. */
 static int rom_db_of(const Game *g) {
   const char *code = rom_core_of(g->rom - 1);
@@ -615,6 +637,11 @@ static int dl_fetch_save(int q, const char *url, unsigned char *buf) {
   DlJob *j = &dl_jobs[QJ(q)];
   int len = 0, st = http_get_buf(url, buf, DL_BUF_SIZE, &len);
   if (st != 200) return st;
+  char lk[400];
+  if (!png_ok(buf, len) && lr_link(url, buf, len, lk, sizeof(lk))) { /* lien : l'image visee */
+    st = http_get_buf(lk, buf, DL_BUF_SIZE, &len);
+    if (st != 200) return st;
+  }
   if (!png_ok(buf, len)) return -1;
   char path[96];
   snprintf(path, sizeof(path), QA(q) ? COVER_DIR "/%s.png" : BG_DIR "/%s.png", j->id);
@@ -1099,6 +1126,8 @@ static int alt_get_thread(SceSize args, void *argp) {
   char url[400];
   lr_img_url(url, sizeof(url), alt_sys, "Named_Boxarts", alt_href[alt_sel], 0);
   int len = 0, st = http_get_auto(url, &len), ok = 0;
+  char lk[400];
+  if (st == 200 && !png_ok(dl_buf, len) && lr_link(url, dl_buf, len, lk, sizeof(lk))) st = http_get_auto(lk, &len); /* lien */
   if (st == 200 && png_ok(dl_buf, len)) {
     char path[96];
     sceIoMkdir(COVER_DIR, 0777);

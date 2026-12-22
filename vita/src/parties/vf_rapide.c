@@ -6,7 +6,8 @@
 
 static int qm_open, qm_sel;
 static void tf_start(void); /* Transfert Wi-Fi (vf_transfert.c) */
-enum { QM_BRIGHT, QM_VOLUME, QM_TRANSFER, QM_SLEEP, QM_LIVEAREA, QM_REBOOT, QM_OFF, QM_N }; /* O ou START ferment */
+static void xf_start(void); /* Transfert de jeux (vf_jeux_transfert.c) */
+enum { QM_BRIGHT, QM_VOLUME, QM_TRANSFER, QM_XFER, QM_SLEEP, QM_LIVEAREA, QM_REBOOT, QM_OFF, QM_N }; /* O ou START ferment */
 
 /* ---- Retour dans Area Play apres un jeu : plugin taiHEN areaplay_return.suprx ----
  * Area Play ecrit son choix dans ux0:data/AreaPlay/return.txt ("1" / "0") ; le plugin le lit. */
@@ -196,6 +197,7 @@ static int qm_input(unsigned int pressed) {
   case QM_BRIGHT: qm_bright_step(1); break;
   case QM_VOLUME: qm_volume_step(1); break;
   case QM_TRANSFER: qm_open = 0; tf_start(); break;
+  case QM_XFER: qm_open = 0; xf_start(); break;
   case QM_SLEEP: qm_open = 0; scePowerRequestSuspend(); break;
   case QM_LIVEAREA: qm_open = 0; return 1;
   case QM_REBOOT: scePowerRequestColdReset(); break;
@@ -206,7 +208,7 @@ static int qm_input(unsigned int pressed) {
 }
 
 static void draw_quick(void) {
-  float w = 460, h = 446, x = (SCREEN_W - w) / 2, y = 40; /* marge sous la derniere ligne avant les aides */
+  float w = 460, h = 488, x = (SCREEN_W - w) / 2, y = 24; /* marge sous la derniere ligne avant les aides */
   modal_panel(x, y, w, h, 170);
   draw_text(ST_SEMI, (int)x + 28, (int)y + 44, FS_SECTION, T.text, "Menu rapide");
   { /* heure, batterie, Wi-Fi */
@@ -224,7 +226,7 @@ static void draw_quick(void) {
     wifi_bars(x + 37, y + 70, net_bars < 0 ? 0 : net_bars, T.muted);
     draw_text(ST_REG, (int)x + 56, (int)y + 76, FS_SMALL, T.muted, ns);
   }
-  static const char *labels[QM_N] = {"Luminosité", "Volume", "Transfert Wi-Fi", "Mettre en veille", "Retour à la LiveArea",
+  static const char *labels[QM_N] = {"Luminosité", "Volume", "Transfert Wi-Fi", "Transfert de jeux", "Mettre en veille", "Retour à la LiveArea",
                                      "Redémarrer la console", "Éteindre la console"};
   for (int i = 0; i < QM_N; ++i) {
     float ry = y + 96 + i * 42;

@@ -41,6 +41,7 @@ typedef struct {
   unsigned int title; /* etiquettes (sinon couleur d'accent) */
   char wall[40];
   int shade, bells, glow;
+  int link_wall; /* fond_lie=1 : choisir le theme met son fond d'ecran (l'ancien revient en le quittant) */
   int ngcol;
   unsigned int gcol[6]; /* guirlande : couleurs des ampoules (0 = pas de guirlande) */
   float gsize;          /* taille des ampoules (1 = Noel) */
@@ -178,6 +179,7 @@ static int ft_read(FileTheme *t, const char *dir, const char *id) {
     } else if (!strcmp(k, "titre")) t->title = ft_color(v);
     else if (!strcmp(k, "fond_ecran")) snprintf(t->wall, sizeof(t->wall), "%s", v);
     else if (!strcmp(k, "fond_sombre_bas")) t->shade = atoi(v) != 0;
+    else if (!strcmp(k, "fond_lie")) t->link_wall = atoi(v) != 0;
     else if (!strcmp(k, "sons")) t->bells = strcmp(v, "clochettes") == 0;
     else if (!strcmp(k, "bouton_lumineux")) t->glow = atoi(v) != 0;
     else if (!strcmp(k, "guirlande")) {
@@ -465,12 +467,27 @@ static void settings_save(void);
 static void ft_dir_sync(void) { snprintf(ft_wall_dir, sizeof(ft_wall_dir), "%s", ftc() ? ftc()->dir : ""); }
 static void theme_set(int idx, int keep_prev) {
   if (!keep_prev) custom_set("theme_avant", NULL);
+  FileTheme *old = ftc();
   opt_theme = idx >= 0 && idx < theme_count() ? idx : 0;
+  FileTheme *nw = ftc();
   ft_dir_sync();
   if (theme_accent(opt_theme) >= 0) opt_accent = theme_accent(opt_theme);
   custom_set("theme_id", theme_id(opt_theme));
-  const char *w = custom_get("wall");
-  if (w && w[0] == 'x') wall_set(NULL); /* fond de l'ancien theme : on reprend celui du nouveau */
+  char w[112];
+  snprintf(w, sizeof(w), "%s", custom_get("wall") ? custom_get("wall") : "");
+  /* theme a fond lie (Noel) : son fond est mis tout de suite (l'utilisateur peut en changer ensuite) ;
+     en le quittant, le fond d'avant revient si celui du theme etait encore la */
+  if (nw && nw != old && nw->link_wall && nw->wall[0]) {
+    if (!old || !old->link_wall) custom_set("fond_avant", w[0] ? w : NULL);
+    wall_set(NULL);
+  } else if (old && old->link_wall && nw != old) {
+    if (!w[0] || w[0] == 'x') {
+      char b[112];
+      snprintf(b, sizeof(b), "%s", custom_get("fond_avant") ? custom_get("fond_avant") : "");
+      wall_set(b[0] ? b : NULL);
+    }
+    custom_set("fond_avant", NULL);
+  } else if (w[0] == 'x') wall_set(NULL); /* fond de l'ancien theme : on reprend celui du nouveau */
   custom_save();
   apply_theme();
   settings_save();

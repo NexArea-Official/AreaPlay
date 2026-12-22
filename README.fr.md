@@ -8,7 +8,7 @@
 <p align="center">
   <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/NexArea-Official/AreaPlay?label=t%C3%A9l%C3%A9charger&color=3a8bff" alt="Dernière version"></a>
   <img src="https://img.shields.io/badge/PS%20Vita-HENkaku%20%2F%20Ens%C5%8D-1d5fd0" alt="PS Vita, HENkaku / Ensō">
-  <img src="https://img.shields.io/badge/langues-Fran%C3%A7ais%20%C2%B7%20English-5fe0ff" alt="Français et anglais">
+  <img src="https://img.shields.io/badge/langues-6-5fe0ff" alt="Français, anglais, espagnol, allemand, italien, portugais">
 </p>
 
 <p align="center">
@@ -92,7 +92,7 @@ C'est une appli qu'on lance depuis sa bulle, par-dessus le LiveArea : rien n'est
 - **Natif et rapide.** Écrit en C avec vita2d. La bibliothèque est lue une fois, puis seulement à la demande : le démarrage reste rapide, même avec des centaines de jeux.
 - **Écran d'accueil** avec le dernier jeu lancé en grand, *Récemment joués* en dessous, et un bouton *Lancer le jeu* pour reprendre tout de suite.
 - **Jeux rétro lancés directement** avec le bon cœur : RetroArch, Emu4Vita++, ou émulateurs autonomes (DaedalusX64, Flycast, DSVita, Azahar, EasyRPG). L'émulateur se choisit par système dans *Réglages ▸ Bibliothèque ▸ Émulateurs*.
-- **EBOOT PS1 sans bulle** par RetroArch, et **ISO / CSO PSP sans bulle** par une bulle « Area Play Launcher » créée une fois avec Adrenaline Bubble Manager.
+- **EBOOT PS1 sans bulle** par RetroArch, et **ISO / CSO PSP sans bulle** par une bulle « Area Play Launcher » qu'Area Play crée tout seul.
 
 ### Jaquettes et fonds automatiques
 - **Un bouton télécharge tout :** jaquettes et fonds plein écran pour toute la bibliothèque (*Réglages ▸ Bibliothèque ▸ Télécharger jaquettes et fonds*).
@@ -101,16 +101,17 @@ C'est une appli qu'on lance depuis sa bulle, par-dessus le LiveArea : rien n'est
 - **Vos propres images :** choisissez la jaquette ou le fond de n'importe quel jeu, ou envoyez-les depuis votre téléphone avec le transfert Wi-Fi.
 
 ### Naviguez à votre façon
-- **Quatre vues par menu :** carrousel, grille, liste et catalogue (un carrousel qui s'ouvre en grille). □ change la vue ; chaque menu garde la sienne.
+- **Cinq vues par menu :** carrousel, grille, liste, catalogue (un carrousel qui s'ouvre en grille) et **Vitrine**, avec les bannières, logos et jaquettes de [SteamGridDB](https://www.steamgriddb.com) (clé gratuite à votre nom, *Réglages ▸ Bibliothèque ▸ SteamGridDB*). □ change la vue ; chaque menu garde la sienne.
+- **Choix des images d'un jeu** sur SteamGridDB (SELECT ▸ *Images SteamGridDB…*) : jaquette, bannière et logo côte à côte, par onglets.
 - **Fiche du jeu** (△) : jaquette, fond, système, dernière partie, lancement.
 - **Recherche instantanée** avec un clavier à l'écran, résultats mis à jour à chaque lettre.
 - **Favoris, collections, récemment joués**, tri par nom, par dernière partie ou favoris d'abord.
 - **Options de chaque jeu** (SELECT) : favori, collections, catégorie, renommer, choisir la jaquette ou le fond, retélécharger, masquer le jeu.
-- **Tuiles des systèmes** à 3 ou 4 par ligne ou sur 2 lignes, dans l'ordre que vous voulez.
+- **Tuiles des systèmes** à 3 ou 4 par ligne, sur 2 lignes ou en **carrousel** (la console en grand avec son nom et ses stats), avec ou sans cadre, dans l'ordre que vous voulez.
 
 ### À votre goût
 - **26 couleurs d'accent**, vos propres **fonds d'écran** avec un voile réglable, un **fond dynamique** tiré de l'image du jeu sélectionné, des cadres glossy.
-- **Écran tactile et boutons** partout. **Français et anglais**, d'autres langues arrivent.
+- **Écran tactile et boutons** partout. **Français, anglais, espagnol, allemand, italien et portugais (Brésil)**, choisis selon la langue de la console.
 
 ### Des outils pratiques
 - **Menu rapide** (START maintenu) : luminosité, volume, transfert Wi-Fi, veille, retour au LiveArea, redémarrer, éteindre, avec l'heure et la batterie.
@@ -121,7 +122,9 @@ C'est une appli qu'on lance depuis sa bulle, par-dessus le LiveArea : rien n'est
 - **Page Réseau :** état du Wi-Fi, adresse IP, et test de connexion des serveurs d'images et de mises à jour.
 - **Nouveautés :** les changements de chaque version, dans *Réglages ▸ Système ▸ Nouveautés*.
 - **Sauvegardes :** copies des sauvegardes PSP, PS1, PS Vita et RetroArch, copie automatique après un jeu, un dossier commun à garder sur PC.
-- **Stockage :** voyez ce qui prend de la place (jeux, patchs, DLC, sauvegardes, VPK) et supprimez-le.
+- **Stockage :** voyez ce qui prend de la place (jeux, patchs, DLC, sauvegardes, VPK) et supprimez-le. Un jeu se supprime aussi depuis son menu SELECT.
+- **Mes stats :** temps de jeu, jeux et consoles les plus joués, paliers, habitudes, 16 trophées, et un **bilan de l'année** en 7 écrans.
+- **Transfert de jeux** entre appareils Area Play sur le même Wi-Fi (*Réglages ▸ Réseau*, ou le menu rapide) : les deux listes côte à côte, jeux rétro, ISO / CSO PSP et jeux PS Vita, installés à l'arrivée.
 
 ## Comment ça marche
 
@@ -151,7 +154,7 @@ Pour les jeux Vita et PSP, les jaquettes sont cherchées par l'identifiant du je
 - Vous n'installez un VPK qu'une fois. Quand une nouvelle version sort, une notification apparaît en haut à droite : **✕ Installer** la télécharge, **○ Plus tard** la replie en une petite icône à côté de « Area Play », en bas à droite.
 - *Réglages ▸ Système* : recherche au démarrage, installation automatique, liste des nouveautés.
 - Chaque fichier est vérifié (taille et somme de contrôle) avant de remplacer quoi que ce soit. Si un téléchargement échoue, votre version actuelle reste intacte.
-- **Vous êtes en 1.0 ?** Installez une fois le dernier VPK avec VitaShell ; toutes les versions suivantes arriveront par l'appli.
+- **Vous êtes en 1.0 ou en 1.1 ?** Installez une fois le dernier VPK avec VitaShell ; toutes les versions suivantes arriveront par l'appli.
 
 ## Où ranger vos jeux
 
@@ -189,8 +192,7 @@ Le serveur ne tourne que fenêtre ouverte, et la console reste éveillée pendan
 
 - Les jeux qui ont une bulle LiveArea sont lancés directement.
 - Les EBOOT PS1 sans bulle peuvent être lancés par RetroArch (cœur PCSX ReARMed).
-- **ISO / CSO PSP sans bulle (facultatif)** : créez **une seule fois** une bulle avec *Adrenaline Bubble Manager* (pour n'importe quel jeu) et renommez-la **Area Play Launcher**. Area Play la retrouve, la masque de votre bibliothèque et s'en sert pour démarrer chaque ISO / CSO de `pspemu/ISO` qui n'a pas sa propre bulle. Faites ensuite *Réglages ▸ Bibliothèque ▸ Scanner la bibliothèque*. Ces étapes sont aussi rappelées dans *Réglages ▸ Système ▸ Aides*. La bulle est tenue à jour par ABM : elle continue de marcher avec les nouvelles versions d'Adrenaline (testé avec Adrenaline 8.0.2).
-  - Une icône Area Play pour cette bulle se trouve dans [`docs/launcher-icon0.png`](docs/launcher-icon0.png) : copiez-la dans `ux0:app/<ID de la bulle>/sce_sys/icon0.png` **et** `ur0:appmeta/<ID de la bulle>/icon0.png`, puis redémarrez la console.
+- **ISO / CSO PSP sans bulle** : si votre console a au moins une bulle créée avec *Adrenaline Bubble Manager*, Area Play en tire sa propre bulle **Area Play Launcher** (avec son nom, son icône et sa LiveArea ; rien d'ABM n'est livré avec Area Play), la masque de votre bibliothèque et s'en sert pour démarrer chaque ISO / CSO de `pspemu/ISO` qui n'a pas sa propre bulle. Sans aucune bulle ABM, créez-en une une fois (pour n'importe quel jeu) puis faites *Réglages ▸ Bibliothèque ▸ Scanner la bibliothèque* ; ces étapes sont aussi rappelées dans *Réglages ▸ Système ▸ Aides*. Testé avec Adrenaline 8.0.2.
   - **Vous utilisez RetroFlow ?** RetroFlow remplace les modules d'Adrenaline par ses propres copies à chaque démarrage. Avec Adrenaline 8, tous les jeux PSP et PS1 plantent alors (écran noir, puis « Could not reload adrenaline_kernel.skprx »). Dans ce cas, désinstallez RetroFlow et sa bulle « RetroFlow Adrenaline Launcher », ouvrez ABM une fois, puis redémarrez la console. Area Play utilise encore la bulle de RetroFlow si c'est la seule présente.
 
 Area Play ne fournit jamais d'émulateurs, de BIOS ni de jeux. Utilisez vos propres jeux obtenus légalement.
@@ -270,6 +272,7 @@ Le code de la Vita Edition est dans [`vita/`](vita) : voir [`vita/README.md`](vi
 - Bibliothèques : libpng, zlib, libjpeg (ce logiciel est basé en partie sur le travail de l'Independent JPEG Group), FreeType (FreeType License), bzip2
 - Police : [Inter](https://rsms.me/inter/) de Rasmus Andersson (SIL Open Font License 1.1)
 - Jaquettes : [hexflow-covers](https://github.com/jimbob4000/hexflow-covers) de jimbob4000 et [libretro-thumbnails](https://github.com/libretro-thumbnails)
+- Images de la Vitrine : [SteamGridDB](https://www.steamgriddb.com) (avec votre propre clé)
 - Installation de l'Updater : modèle d'en-tête de [VitaDeploy](https://github.com/SKGleba/VitaDeploy) de SKGleba (MIT)
 - Téléchargements HTTPS : [curl](https://curl.se) (licence curl) et OpenSSL. This product includes software developed by the OpenSSL Project for use in the OpenSSL Toolkit (https://www.openssl.org/). Certificats racines : liste de Mozilla (MPL 2.0)
 - Inspiré de RetroFlow et HexFlow (Area Play ne partage aucun code avec eux)

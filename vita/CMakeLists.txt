@@ -11,7 +11,7 @@ set(VF_DIR "AreaPlay")
 set(VITA_APPNAME "AreaPlay") # nom des fichiers produits (build\AreaPlay.vpk), utilise par build.cmd
 # Identifiant de la bulle (9 caracteres). VitaFlow utilisait VFLW00001 : Area Play s'installe a cote.
 set(VITA_TITLEID "ARPL00001")
-set(VITA_VERSION "01.20")
+set(VITA_VERSION "01.30")
 
 project(${VITA_APPNAME} C)
 include("$ENV{VITASDK}/share/vita.cmake" REQUIRED)
@@ -118,6 +118,17 @@ if(EXISTS "${UPD_B}/eboot.bin")
   endif()
 else()
   message(WARNING "Area Play Updater non compile : le VPK ne le contiendra pas")
+endif()
+# Bulle "Area Play Launcher" : icone, LiveArea et en-tete de paquet (launcher/generer_launcher.py). Area Play y ajoute
+# l'eboot.bin d'une bulle Adrenaline Bubble Manager deja sur la console et l'installe (src/parties/vf_launcher.c).
+set(LC_S "${CMAKE_CURRENT_SOURCE_DIR}/launcher/sce_sys")
+if(EXISTS "${LC_S}/package/head.bin")
+  list(APPEND VITA_ASSET_ARGS
+       ${LC_S}/icon0.png launcher/sce_sys/icon0.png
+       ${LC_S}/livearea/contents/template.xml launcher/sce_sys/livearea/contents/template.xml
+       ${LC_S}/livearea/contents/bg0.png launcher/sce_sys/livearea/contents/bg0.png
+       ${LC_S}/livearea/contents/startup.png launcher/sce_sys/livearea/contents/startup.png
+       ${LC_S}/package/head.bin launcher/sce_sys/package/head.bin)
 endif()
 # Plugin de retour apres un jeu : installe par Area Play quand l'option est activee (cmake --build plugin/areaplay_return/build)
 set(RET_SUPRX "${CMAKE_CURRENT_SOURCE_DIR}/plugin/areaplay_return/build/areaplay_return.suprx")

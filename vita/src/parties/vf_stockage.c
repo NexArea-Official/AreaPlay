@@ -496,12 +496,24 @@ static void sto_draw(void) {
     if (gg) draw_thumb(gg, ox + 26, ry + 3, 26, rh - 6, 1.0f); /* jeu : sa jaquette */
     else if (s->dir) draw_cylinder(ox + 26, ry + rh / 2, sel ? T.acc_text : T.text_soft); /* dossier */
     else draw_set_icon(ICO_KIND, ox + 26, ry + rh / 2, T.muted); /* fichier */
-    fit_text(sel ? ST_SEMI : ST_REG, FS_BODY, sto_label(s->name), 300, nm, sizeof(nm));
+    fit_text(sel ? ST_SEMI : ST_REG, FS_BODY, sto_label(s->name), 280, nm, sizeof(nm));
     draw_text(sel ? ST_SEMI : ST_REG, (int)ox + 48, (int)ry + 23, FS_BODY, s->dir ? T.text : T.text_soft, nm);
-    if (s->size > 0) { /* barre : part du plus gros element */
-      float f = (float)s->size / (float)top;
-      round_rect(ox + 360, ry + 13, 200, 8, 4, with_alpha(T.text, 30));
-      round_rect(ox + 360, ry + 13, 200 * f, 8, 4, T.acc);
+    if (s->size > 0) { /* barre : part de la memoire (pas du plus gros element : il etait toujours plein) */
+      long long cap = -1;
+      for (int d = 0; d < 4; ++d)
+        if (!strncmp(sto_path, sto_devs[d], strlen(sto_devs[d]))) cap = sto_dev_max[d];
+      float f = cap > 0 ? (float)((double)s->size / (double)cap) : (float)s->size / (float)top;
+      if (f > 1) f = 1;
+      round_rect(ox + 340, ry + 13, 170, 8, 4, with_alpha(T.text, 30));
+      round_rect(ox + 340, ry + 13, 170 * f < 8 ? 8 : 170 * f, 8, 4, T.acc);
+      if (cap > 0) {
+        char pc[16];
+        double pr = (double)s->size * 100.0 / (double)cap;
+        if (pr >= 10) snprintf(pc, sizeof(pc), "%d %%", (int)(pr + 0.5));
+        else if (pr >= 0.1) snprintf(pc, sizeof(pc), "%d,%d %%", (int)pr, (int)(pr * 10) % 10);
+        else snprintf(pc, sizeof(pc), "< 0,1 %%");
+        draw_text(ST_REG, (int)ox + 520, (int)ry + 23, 15, T.muted, pc);
+      }
     }
     sto_size_text(s->size, a, sizeof(a));
     draw_text_right(ST_SEMI, (int)(ox + ow - 14), (int)ry + 23, FS_SMALL, T.text, a);
@@ -530,4 +542,163 @@ static void sto_draw(void) {
     draw_hints((int)ox, (int)(y + h - 18), FS_SMALL, T.muted,
                dir && del ? "X Ouvrir;S Supprimer;O Retour" : dir ? "X Ouvrir;O Retour" : del ? "S Supprimer;O Retour" : "O Retour");
   }
+}
+
+/* ======================================================================
+ *  Supprimer un jeu depuis sa fiche (SELECT > Supprimer ce jeu)
+ * ====================================================================== */
+/* Ce qui part avec le jeu : un fichier (et ses pistes .cue / .gdi / .m3u), son dossier, ou l'application installee.
+ * Retourne 0 si le jeu ne se supprime pas d'ici (bulle d'un jeu PSP / PS1, Area Play, applis du systeme...). */
+enum { GD_NONE, GD_FILE, GD_DIR, GD_APP };
+static int gd_what(const Game *g, char *path, int n) {
+  if (!g || !g->id[0]) return GD_NONE;
+  if (g->src_path[0]) {
+    SceIoStat st;
+    if (sceIoGetstat(g->src_path, &st) < 0) return GD_NONE;
+    if (SCE_S_ISDIR(st.st_mode)) { /* EasyRPG : le dossier est le jeu */
+      snprintf(path, n, "%s", g->src_path);
+      return GD_DIR;
+    }
+    char dir[160];
+    snprintf(dir, sizeof(dir), "%s", g->src_path);
+    char *sl = strrchr(dir, '/');
+    if (!sl) return GD_NONE;
+    *sl = 0;
+    if (!strcasecmp(sl + 1, "EBOOT.PBP")) { /* PSP / PS1 en EBOOT : tout son dossier de PSP/GAME */
+      if (!strstr(dir, "pspemu/PSP/GAME/") && !strstr(dir, "pspemu/psp/game/")) return GD_NONE;
+      snprintf(path, n, "%s", dir);
+      return GD_DIR;
+    }
+    if (g->rom > 0 && rom_ignored(sl + 1)) { /* pas un jeu (sauvegarde d'un emulateur listee avant 1.3) : ce fichier seul */
+      snprintf(path, n, "%s", g->src_path);
+      return GD_FILE;
+    }
+    if (g->rom > 0) { /* ROM dans un dossier a elle (sous le dossier du systeme) : le dossier entier */
+      char rd[160];
+      if (rom_dir_of(g->rom - 1, rd, sizeof(rd), NULL) && strcasecmp(dir, rd)) {
+        const char *up = strrchr(dir, '/');
+        if (up && (size_t)(up - dir) == strlen(rd) && !strncasecmp(dir, rd, strlen(rd))) {
+          snprintf(path, n, "%s", dir);
+          return GD_DIR;
+        }
+      }
+    }
+    snprintf(path, n, "%s", g->src_path);
+    return GD_FILE;
+  }
+  /* application installee (jeu Vita, homebrew) : pas les bulles des jeux PSP / PS1, ni Area Play, ni le systeme */
+  if (strlen(g->id) != 9 || !strncmp(g->id, "NPXS", 4) || !strcmp(g->id, VF_TITLE_ID)) return GD_NONE;
+  static const char *keep[] = {"ARPL00001", "ARPL00002", "VITASHELL", "PSPEMUCFW", "MLCL00001"};
+  for (int k = 0; k < LEN(keep); ++k)
+    if (!strcasecmp(g->id, keep[k])) return GD_NONE;
+  char p[96];
+  snprintf(p, sizeof(p), "ux0:app/%s/data/boot.bin", g->id);
+  if (file_exists(p)) return GD_NONE; /* bulle Adrenaline */
+  snprintf(p, sizeof(p), "ux0:app/%s/sce_sys/param.sfo", g->id);
+  if (!file_exists(p) || g->kind == KIND_PSP) return GD_NONE;
+  snprintf(path, n, "ux0:app/%s", g->id);
+  return GD_APP;
+}
+static int gd_can(const Game *g) {
+  char p[200];
+  return gd_what(g, p, sizeof(p)) != GD_NONE;
+}
+/* Place liberee (estimation : le dossier, ou le fichier et ses pistes). */
+static long long gd_size(const Game *g) {
+  char p[200];
+  int w = gd_what(g, p, sizeof(p));
+  if (w == GD_DIR || w == GD_APP) return xf_dir_size(p, 8);
+  if (w != GD_FILE) return 0;
+  long long t = xf_fsize(p);
+  static char cf[16][128];
+  int nc = xf_companions(p, cf, 16);
+  char dir[200];
+  snprintf(dir, sizeof(dir), "%s", p);
+  char *sl = strrchr(dir, '/');
+  if (sl) *sl = 0;
+  for (int i = 0; i < nc; ++i) {
+    char c[330];
+    snprintf(c, sizeof(c), "%s/%s", dir, cf[i]);
+    t += xf_fsize(c);
+  }
+  return t;
+}
+/* Retire le jeu de la bibliotheque sans tout relire (les jeux suivants remontent d'une case). */
+static void gd_forget(Game *g) {
+  int i = (int)(g - all_apps);
+  if (i < 0 || i >= app_n) return;
+  free_app_textures(); /* rechargees a l'affichage */
+  memmove(&all_apps[i], &all_apps[i + 1], (size_t)(app_n - i - 1) * sizeof(Game));
+  memmove(&cache_recs[i], &cache_recs[i + 1], (size_t)(app_n - i - 1) * sizeof(CacheRec));
+  --app_n;
+  for (int k = 0; k < app_n; ++k) { /* les pointeurs vers leurs propres textes ont bouge avec eux */
+    Game *a = &all_apps[k];
+    /* images liberees ci-dessus : a recharger (sinon "deja essaye" et plus aucune jaquette) */
+    char cp[140];
+    a->cover_tried = a->blur_tried = a->bg_queued = a->cover_failed = 0;
+    a->cover_pending = cover_file_for(a, cp, sizeof(cp)) || a->icon_idx >= 0; /* comme au chargement (add_app) */
+    a->appear = 0;
+    a->name = a->title;
+    const char *b = a->rom ? strrchr(a->src_path, '/') : NULL;
+    a->detail = a->rom ? (b ? b + 1 : a->src_path) : a->id;
+  }
+  cache_save();
+  build_lists();
+}
+/* Supprime le jeu de la carte (journal dans suppressions.txt) ; 1 = fait. */
+static int gd_delete(Game *g, char *err, int en) {
+  char p[200];
+  int w = gd_what(g, p, sizeof(p)), ok = 0, code = 0;
+  snprintf(sto_del_path, sizeof(sto_del_path), "%s", p);
+  sto_del_id[0] = 0;
+  if (w == GD_APP) {
+    snprintf(sto_del_id, sizeof(sto_del_id), "%s", g->id);
+    int r = promoter_load(), st = 1;
+    if (r >= 0) r = scePromoterUtilityInit();
+    if (r >= 0) {
+      r = scePromoterUtilityDeletePkg(g->id);
+      for (int k = 0; r >= 0 && k < 600; ++k) { /* 60 s au plus */
+        if (scePromoterUtilityGetState(&st) < 0 || st == 0) break;
+        sceKernelDelayThread(100 * 1000);
+      }
+      scePromoterUtilityExit();
+    }
+    code = r;
+    ok = r >= 0 && !file_exists(p);
+    if (ok) {
+      char q[64];
+      snprintf(q, sizeof(q), "ux0:patch/%s", g->id);
+      tool_rmtree(q);
+      snprintf(q, sizeof(q), "ux0:addcont/%s", g->id);
+      tool_rmtree(q);
+    }
+  } else if (w == GD_DIR) {
+    tool_rmtree(p);
+    SceIoStat st;
+    ok = sceIoGetstat(p, &st) < 0;
+  } else if (w == GD_FILE) {
+    static char cf[16][128];
+    int nc = xf_companions(p, cf, 16);
+    char dir[200];
+    snprintf(dir, sizeof(dir), "%s", p);
+    char *sl = strrchr(dir, '/');
+    if (sl) *sl = 0;
+    for (int i = 0; i < nc; ++i) {
+      char c[330];
+      snprintf(c, sizeof(c), "%s/%s", dir, cf[i]);
+      sceIoRemove(c);
+    }
+    code = sceIoRemove(p);
+    ok = !file_exists(p);
+  }
+  sto_journal(ok, code);
+  char l[260];
+  snprintf(l, sizeof(l), "suppression du jeu %s (%s) %s %08X", g->id, p, ok ? "ok" : "ECHEC", (unsigned)code);
+  log_line(l);
+  if (!ok) {
+    snprintf(err, en, L(w == GD_APP ? "Désinstallation impossible (%08X)" : "Suppression impossible (%08X)"), (unsigned)code);
+    return 0;
+  }
+  gd_forget(g);
+  return 1;
 }

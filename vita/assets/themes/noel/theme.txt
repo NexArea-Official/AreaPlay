@@ -22,6 +22,8 @@ degrade_bas=#102C34
 titre=#E8B960
 
 fond_ecran=noel_lune.jpg
+# fond lie : choisir le theme met ce fond (l'utilisateur peut en changer ensuite ; l'ancien revient en quittant le theme)
+fond_lie=1
 fond_sombre_bas=1
 sons=clochettes
 bouton_lumineux=1

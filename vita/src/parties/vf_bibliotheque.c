@@ -608,7 +608,9 @@ static int rom_dir_of(int k, char *out, int n, int *is_auto) {
 /* Fichiers a ignorer dans un dossier de jeux : sauvegardes, images, textes, correctifs... */
 static int rom_ignored(const char *nm) {
   static const char *skip[] = {".srm", ".sav", ".state", ".png", ".jpg", ".jpeg", ".txt", ".xml", ".cfg", ".nfo",
-                               ".dat", ".ips", ".bps", ".ups", ".rtc", ".lpl", ".db", ".ini", ".pdf", ".opt"};
+                               ".dat", ".ips", ".bps", ".ups", ".rtc", ".lpl", ".db", ".ini", ".pdf", ".opt",
+                               /* sauvegardes d'emulateurs Android, arrivees avec un jeu transfere */
+                               ".sgm", ".config", ".dsv", ".eep", ".fla", ".mcr", ".mcd", ".part"};
   if (nm[0] == '.') return 1;
   for (int i = 0; i < LEN(skip); ++i)
     if (ends_with_ci(nm, skip[i])) return 1;

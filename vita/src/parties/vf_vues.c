@@ -152,7 +152,12 @@ static const char *ico_names[ICO_N] = {
     [ICO_SEARCH] = "recherche", [ICO_SOUND] = "sons", [ICO_QUIT] = "quitter", [ICO_M_HOME] = "menu_accueil",
     [ICO_M_GAMES] = "menu_jeux", [ICO_M_HB] = "menu_homebrews", [ICO_M_SETTINGS] = "menu_reglages",
     [ICO_M_FAV] = "menu_favoris", [ICO_M_COLL] = "menu_collections", [ICO_M_SEARCH] = "menu_recherche",
-    [ICO_FAV] = "favori", [ICO_FAV_EMPTY] = "favori_vide"};
+    [ICO_FAV] = "favori", [ICO_FAV_EMPTY] = "favori_vide",
+    [ICO_LANG] = "langue", [ICO_ANIM] = "animation_theme", [ICO_EMUS] = "emulateurs", [ICO_REGION] = "region",
+    [ICO_IP] = "adresse_ip", [ICO_NET_TEST] = "test_connexion", [ICO_WIFI_XFER] = "transfert_wifi",
+    [ICO_GAME_XFER] = "transfert_jeux", [ICO_UPD] = "mise_a_jour", [ICO_NEWS] = "nouveautes",
+    [ICO_UPD_AUTO] = "chercher_demarrage", [ICO_UPD_INSTALL] = "installer_auto", [ICO_STORAGE] = "stockage",
+    [ICO_SYSTEM] = "systeme", [ICO_SPLASH] = "fond_demarrage", [ICO_HELP] = "aides"};
 
 /* Cree ux0:data/AreaPlay/icons et y ecrit la liste des noms (NOMS_ICONES.txt) si elle n'y est pas :
  * une icone deposee la remplace celle d'Area Play ; absente ou illisible, celle d'Area Play reste. */
@@ -368,7 +373,7 @@ static float marquee_t0;
 static void draw_marquee(int style, int x, int y, int size, int maxw, unsigned int col, const char *txt, int active) {
   int w = text_w(style, size, txt);
   if (!active || w <= maxw) {
-    char b[96];
+    char b[200];
     fit_text(style, size, txt, maxw, b, sizeof(b));
     draw_text(style, x, y, size, col, b);
     return;
@@ -482,17 +487,19 @@ static void draw_empty(const char *title, const char *line1, const char *line2) 
 
 static void draw_system_card(int idx, float x, float y, float w, float h, float f) {
   float alpha = g_pa;
-  float s = 1.0f + 0.04f * f + 0.014f * sinf(f * 3.14159f);
+  float s = 1.0f + (opt_tile_frame ? 0.04f : 0.09f) * f + 0.014f * sinf(f * 3.14159f);
   float dw = w * s, dh = h * s;
   float cx = x - (dw - w) / 2.0f;
   float cy = y - (dh - h) / 2.0f - 3.0f * f;
   int is_add = idx >= (int)SYSTEM_COUNT;
 
-  if (f > 0.02f) glow(cx, cy, dw, dh, 16, f, alpha);
-  round_card(cx, cy, dw, dh, 16, f > 0.02f ? T.sel_fill : with_alpha(T.card, 225),
-             f > 0.02f ? T.acc : T.card_border, alpha * (0.85f + 0.15f * f));
-  if (f > 0.02f) round_outline_t(cx, cy, dw, dh, 16, 2.0f, fade(T.acc, alpha * f));
-  if (opt_gloss) gloss(cx, cy, dw, dh, 16, 0.38f, f > 0.02f ? 26 : 16, alpha);
+  if (opt_tile_frame) { /* Cadre des tuiles : Non = l'image et le nom seuls */
+    if (f > 0.02f) glow(cx, cy, dw, dh, 16, f, alpha);
+    round_card(cx, cy, dw, dh, 16, f > 0.02f ? T.sel_fill : with_alpha(T.card, 225),
+               f > 0.02f ? T.acc : T.card_border, alpha * (0.85f + 0.15f * f));
+    if (f > 0.02f) round_outline_t(cx, cy, dw, dh, 16, 2.0f, fade(T.acc, alpha * f));
+    if (opt_gloss) gloss(cx, cy, dw, dh, 16, 0.38f, f > 0.02f ? 26 : 16, alpha);
+  }
   snow_cap_ref(cx, cy, dw - 1, w - 1, (unsigned)(idx * 31 + 3), 10.0f, alpha); /* devant le contour */
 
   float icx = cx + dw / 2, icy = cy + 12 * s;
@@ -533,7 +540,7 @@ static void draw_system_card(int idx, float x, float y, float w, float h, float 
   else snprintf(count, sizeof(count), L(sy->count > 1 ? "%d jeux" : "%d jeu"), sy->count);
   int nsz = text_w(ST_SEMI, FS_SECTION, sy->name) <= (int)dw - 20 ? FS_SECTION : FS_BODY;
   fit_text(ST_SEMI, nsz, sy->name, (int)dw - 20, nm, sizeof(nm));
-  draw_text_center(ST_SEMI, (int)icx, (int)ty, nsz, fade(T.text, alpha), nm);
+  draw_text_center(ST_SEMI, (int)icx, (int)ty, nsz, fade(!opt_tile_frame && f > 0.5f ? T.acc_text : T.text, alpha), nm);
   draw_text_center(ST_REG, (int)icx, (int)ty2, FS_BODY, fade(T.muted, alpha), count);
 }
 
@@ -542,17 +549,19 @@ static int cur_coll; /* collection ouverte (indice dans coll_ids) */
 /* Tuile d'une collection : mosaique des jaquettes de ses jeux, nom et nombre de jeux. */
 static void draw_coll_card(int idx, float x, float y, float w, float h, float f) {
   float alpha = g_pa;
-  float s = 1.0f + 0.04f * f + 0.014f * sinf(f * 3.14159f);
+  float s = 1.0f + (opt_tile_frame ? 0.04f : 0.09f) * f + 0.014f * sinf(f * 3.14159f);
   float dw = w * s, dh = h * s;
   float cx = x - (dw - w) / 2.0f;
   float cy = y - (dh - h) / 2.0f - 3.0f * f;
   int is_add = idx >= coll_n;
 
-  if (f > 0.02f) glow(cx, cy, dw, dh, 16, f, alpha);
-  round_card(cx, cy, dw, dh, 16, f > 0.02f ? T.sel_fill : with_alpha(T.card, 225),
-             f > 0.02f ? T.acc : T.card_border, alpha * (0.85f + 0.15f * f));
-  if (f > 0.02f) round_outline_t(cx, cy, dw, dh, 16, 2.0f, fade(T.acc, alpha * f));
-  if (opt_gloss) gloss(cx, cy, dw, dh, 16, 0.38f, f > 0.02f ? 26 : 16, alpha);
+  if (opt_tile_frame) { /* Cadre des tuiles : Non = l'image et le nom seuls */
+    if (f > 0.02f) glow(cx, cy, dw, dh, 16, f, alpha);
+    round_card(cx, cy, dw, dh, 16, f > 0.02f ? T.sel_fill : with_alpha(T.card, 225),
+               f > 0.02f ? T.acc : T.card_border, alpha * (0.85f + 0.15f * f));
+    if (f > 0.02f) round_outline_t(cx, cy, dw, dh, 16, 2.0f, fade(T.acc, alpha * f));
+    if (opt_gloss) gloss(cx, cy, dw, dh, 16, 0.38f, f > 0.02f ? 26 : 16, alpha);
+  }
   snow_cap_ref(cx, cy, dw - 1, w - 1, (unsigned)(idx * 37 + 5), 10.0f, alpha); /* devant le contour */
 
   float pad = 12 * s, ix = cx + pad, iy = cy + pad, iw = dw - 2 * pad, ih = dh * 0.64f - pad;
@@ -596,14 +605,19 @@ static void draw_coll_card(int idx, float x, float y, float w, float h, float f)
   else snprintf(count, sizeof(count), L(cnt > 1 ? "%d jeux" : "%d jeu"), cnt);
   int nsz = text_w(ST_SEMI, FS_SECTION, coll_name[k]) <= (int)dw - 20 ? FS_SECTION : FS_BODY;
   fit_text(ST_SEMI, nsz, coll_name[k], (int)dw - 20, nm, sizeof(nm));
-  draw_text_center(ST_SEMI, (int)icx, (int)ty, nsz, fade(T.text, alpha), nm);
+  draw_text_center(ST_SEMI, (int)icx, (int)ty, nsz, fade(!opt_tile_frame && f > 0.5f ? T.acc_text : T.text, alpha), nm);
   draw_text_center(ST_REG, (int)icx, (int)ty2, FS_BODY, fade(T.muted, alpha), count);
 }
 
 
 /* Choix d'un systeme (menu Jeux) ou d'une collection : tuiles en 1 ou 2 rangees. */
+static void draw_sys_carousel(int sel, int total);
 static void draw_chooser(int sel, int total, const char *title, int collections) {
   draw_text(ST_SEMI, CONTENT_X + g_ox, 98, FS_SECTION, fade(T.text, g_pa), title);
+  if (!collections && opt_sys_mode == 3) {
+    draw_sys_carousel(sel, total);
+    return;
+  }
   int cols = opt_sys_mode == 1 ? 4 : 3, rows = opt_sys_mode == 2 ? 2 : 1;
   float tw = opt_sys_mode == 1 ? 180.0f : 240.0f, pitch = opt_sys_mode == 1 ? 193.0f : 254.0f;
   float th = rows == 2 ? 176.0f : 236.0f, y0 = rows == 2 ? 124.0f : 158.0f, rp = 192.0f;
@@ -627,3 +641,101 @@ static void draw_chooser(int sel, int total, const char *title, int collections)
   }
 }
 
+
+/* Systemes en carrousel (Tuiles des systemes > Carrousel) : la console choisie en grand au milieu, sans cadre,
+ * ses voisines plus petites et estompees ; son nom et ses chiffres (jeux, temps de jeu, derniere partie)
+ * en bas a gauche. Les collections gardent leurs tuiles. */
+static void draw_sys_carousel(int sel, int total) {
+  static float pos = -1;
+  static int st_sys = -1, st_count = -1;
+  static unsigned st_time;
+  static long long st_last;
+  if (pos < 0) pos = (float)sel;
+  pos += ((float)sel - pos) * 0.25f;
+  if (fabsf(pos - sel) < 0.002f) pos = (float)sel;
+  float a0 = g_pa;
+  float cx = CONTENT_X + (CONTENT_R - CONTENT_X) / 2.0f + g_ox;
+  float bw = 400, bh = 250, cy = 112 + bh / 2, pitch = 300;
+  for (int pass = 0; pass < 2; ++pass) /* voisines d'abord, la grande devant */
+    for (int i = sel - 3; i <= sel + 3; ++i) {
+      if (i < 0 || i >= total) continue;
+      float dist = i - pos, ad = fabsf(dist);
+      if (ad > 2.6f || (pass == 0) != (ad >= 0.5f)) continue;
+      float sc = 1.0f - 0.42f * (ad < 1 ? ad : 1);
+      float w = bw * sc, h = bh * sc;
+      float x = cx + dist * pitch - w / 2 + (ad > 1 ? (dist > 0 ? -1 : 1) * (ad - 1) * 60 : 0);
+      float y = cy - h / 2;
+      float al = a0 * (ad < 0.5f ? 1.0f - ad * 0.9f : fmaxf(0.18f, 0.5f - (ad - 0.5f) * 0.3f));
+      int idx = i < (int)SYSTEM_COUNT ? sys_order[i] : i;
+      if (idx >= (int)SYSTEM_COUNT) { /* Ajouter un systeme : une croix */
+        float m = y + h / 2;
+        fill_rect(x + w / 2 - 30 * sc, m - 4 * sc, 60 * sc, 8 * sc, fade(T.muted, al));
+        fill_rect(x + w / 2 - 4 * sc, m - 30 * sc, 8 * sc, 60 * sc, fade(T.muted, al));
+      } else {
+        const System *sy = &systems[idx];
+        if (sy->icon) {
+          float th = vita2d_texture_get_height(sy->icon), tw0 = vita2d_texture_get_width(sy->icon);
+          float k = h / th;
+          if (tw0 * k > w) k = w / tw0;
+          vita2d_draw_texture_tint_scale(sy->icon, x + (w - tw0 * k) / 2, y + (h - th * k) / 2, k, k,
+                                         fade(C(255, 255, 255, 255), al));
+        } else {
+          float sq = h * 0.8f, sx = x + (w - sq) / 2, sy0 = y + (h - sq) / 2;
+          round_rect(sx + 3, sy0 + 5, sq, sq, 24 * sc, fade(C(0, 0, 0, 90), al));
+          round_rect(sx, sy0, sq, sq, 24 * sc, fade(sy->color, al));
+          if (opt_gloss) gloss(sx, sy0, sq, sq, 24 * sc, 0.45f, 40, al);
+          draw_text_center(ST_SEMI, (int)(sx + sq / 2), (int)(sy0 + sq / 2 + 10 * sc), ad < 0.5f ? FS_TITLE : FS_SECTION,
+                           fade(C(255, 255, 255, 255), al), sy->tag);
+        }
+      }
+      hit_add(x - g_ox, y, w, h, H_ITEM, i);
+    }
+  if (sel > 0) draw_chev(CONTENT_X - 12 + g_ox, cy, 0, a0);
+  if (sel < total - 1) draw_chev(CONTENT_R + 8 + g_ox, cy, 1, a0);
+  /* nom et chiffres du systeme choisi */
+  int ny = 430;
+  int idx = sel < (int)SYSTEM_COUNT ? sys_order[sel] : sel;
+  if (idx >= (int)SYSTEM_COUNT) {
+    draw_text(ST_SEMI, CONTENT_X + g_ox, ny, FS_HERO, fade(T.text, a0), "Ajouter un système");
+    return;
+  }
+  const System *sy = &systems[idx];
+  if (st_sys != idx || st_count != sy->count) { /* temps de jeu et derniere partie du systeme, recalcules au changement */
+    st_sys = idx;
+    st_count = sy->count;
+    st_time = 0;
+    st_last = 0;
+    for (int k = 0; k < sy->count; ++k) {
+      const Game *g = sy->games[k];
+      const Stat *st = stat_find(g->id, 0);
+      if (st) st_time += st->total;
+      if (g->last_played > st_last) st_last = g->last_played;
+    }
+  }
+  char nm[64], pos_txt[16], v[48], line[160];
+  fit_text(ST_SEMI, FS_HERO, sy->name, CONTENT_R - CONTENT_X - 90, nm, sizeof(nm));
+  draw_text(ST_SEMI, CONTENT_X + g_ox, ny, FS_HERO, fade(T.text, a0), nm);
+  snprintf(pos_txt, sizeof(pos_txt), "%d / %d", sel + 1, (int)SYSTEM_COUNT);
+  draw_text_right(ST_REG, CONTENT_R + g_ox, ny, FS_SMALL, fade(T.muted, a0), pos_txt);
+  /* jeux en blanc, libelles en gris : dessines bout a bout */
+  int x = CONTENT_X + g_ox, y = ny + 34;
+  if (sy->count == 0) snprintf(line, sizeof(line), "%s", L("Aucun jeu"));
+  else snprintf(line, sizeof(line), L(sy->count > 1 ? "%d jeux" : "%d jeu"), sy->count);
+  draw_text(ST_REG, x, y, FS_BODY, fade(T.text, a0), line);
+  x += text_w(ST_REG, FS_BODY, line) + 28;
+  if (st_time) {
+    const char *lb = L("Temps de jeu");
+    draw_text(ST_REG, x, y, FS_BODY, fade(T.text_soft, a0), lb);
+    x += text_w(ST_REG, FS_BODY, lb) + 10;
+    fmt_duration(st_time, v, sizeof(v));
+    draw_text(ST_REG, x, y, FS_BODY, fade(T.text, a0), v);
+    x += text_w(ST_REG, FS_BODY, v) + 28;
+  }
+  if (st_last > 0) {
+    const char *lb = L("Dernière partie");
+    draw_text(ST_REG, x, y, FS_BODY, fade(T.text_soft, a0), lb);
+    x += text_w(ST_REG, FS_BODY, lb) + 10;
+    ago_text(st_last, v, sizeof(v));
+    draw_text(ST_REG, x, y, FS_BODY, fade(T.text, a0), v);
+  }
+}

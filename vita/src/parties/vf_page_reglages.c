@@ -4,25 +4,31 @@
  * ====================================================================== */
 
 static int hidden_count(void);
+static int sg_has_key(void);
+static void sg_key_text(char *out, int n);
+static volatile int sg_bad_key;
 
 #define SET_GROUPS 6
 #define SG_NET 3   /* Reseau : etat, adresse IP, test de connexion */
 #define SG_SYS 4   /* Systeme : retour apres un jeu, mises a jour */
 #define SG_ABOUT 5 /* A propos : une page de texte, sans reglage */
+#define SG_SGDB 6  /* Bibliotheque > SteamGridDB : cle, teinte et zoom de la Vitrine (hors du menu des reglages) */
+#define SG_LIB 2
 static int set_group = -1, set_sel = 0; /* -1 = menu des reglages, 0..4 = sous-menu */
-static const int set_rows[SET_GROUPS][9] = {
-    {SR_LANG, SR_VIEW, SR_SYS_MODE, SR_SHOW_ID, SR_HIDDEN, SR_SORT, SR_SOUND, SR_FPS, SR_MSAA},
-    {SR_THEME, SR_SNOW, SR_ACCENT, SR_WALL, SR_WALL_DIM, SR_SPLASH_BG, SR_BACKDROP, SR_BD_ICON, SR_GLOSS},
-    {SR_SCAN, SR_EMU, SR_DOWNLOAD, SR_REGION, SR_SAVES, SR_DELETE, -1, -1, -1},
-    {SR_NET_STATE, SR_NET_IP, SR_NET_TEST, SR_TRANSFER, -1, -1, -1, -1, -1},
-    {SR_UPD, SR_NEWS, SR_UPD_AUTO, SR_UPD_INSTALL, SR_RETURN, SR_STORAGE, SR_LAUNCHER, -1, -1},
-    {-1, -1, -1, -1, -1, -1, -1, -1, -1}};
-static const int set_rows_n[SET_GROUPS] = {9, 8, 6, 4, 7, 0};
-static const char *set_group_names[SET_GROUPS] = {"Affichage", "Thème", "Bibliothèque", "Réseau", "Système", "À propos"};
+static const int set_rows[SET_GROUPS + 1][10] = {
+    {SR_LANG, SR_VIEW, SR_SYS_MODE, SR_SHOW_ID, SR_HIDDEN, SR_SORT, SR_SOUND, SR_FPS, SR_MSAA, -1},
+    {SR_THEME, SR_SNOW, SR_ACCENT, SR_WALL, SR_WALL_DIM, SR_SPLASH_BG, SR_BACKDROP, SR_BD_ICON, SR_GLOSS, SR_TILE_FRAME},
+    {SR_SCAN, SR_EMU, SR_DOWNLOAD, SR_REGION, SR_SGDB, SR_SAVES, SR_DELETE, -1, -1, -1},
+    {SR_NET_STATE, SR_NET_IP, SR_NET_TEST, SR_TRANSFER, SR_XFER, -1, -1, -1, -1, -1},
+    {SR_UPD, SR_NEWS, SR_UPD_AUTO, SR_UPD_INSTALL, SR_RETURN, SR_STORAGE, SR_LAUNCHER, -1, -1, -1},
+    {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
+    {SR_SGDB_KEY, SR_SGDB_TINT, SR_SGDB_ZOOM, -1, -1, -1, -1, -1, -1, -1}};
+static const int set_rows_n[SET_GROUPS + 1] = {9, 10, 7, 5, 7, 0, 3};
+static const char *set_group_names[SET_GROUPS + 1] = {"Affichage", "Thème", "Bibliothèque", "Réseau", "Système", "À propos", "Bibliothèque › SteamGridDB"};
 static const char *set_group_desc[SET_GROUPS] = {"Langue, vue des jeux, tuiles, identifiant, jeux masqués, tri, performances",
                                                  "Thème, couleur d'accent, fond d'écran, fond dynamique, reflets",
                                                  "Scanner, émulateurs (RetroArch), jaquettes et fonds, sauvegardes, supprimer",
-                                                 "État, adresse IP, test de connexion, transfert Wi-Fi",
+                                                 "État, adresse IP, test de connexion, transfert Wi-Fi, transfert de jeux",
                                                  "Mises à jour, nouveautés, retour après un jeu, stockage, aides",
                                                  "Version, crédits, licences"};
 
@@ -70,10 +76,11 @@ static void draw_about(float pa) {
       "FreeType : portions © The FreeType Project (freetype.org)",
       "Police Inter de Rasmus Andersson (SIL Open Font License 1.1)",
       "Jaquettes : hexflow-covers (jimbob4000) et libretro-thumbnails",
+      "Images de la Vitrine : SteamGridDB (steamgriddb.com)",
       "Installation de l'Updater : VitaDeploy de SKGleba (MIT)",
       "Inspiré de RetroFlow et HexFlow (aucun code repris)"};
   for (int i = 0; i < (int)(sizeof(credits) / sizeof(credits[0])); ++i)
-    draw_text(ST_REG, (int)x + 28, (int)y + 206 + i * 24, FS_SMALL, fade(T.text_soft, pa), credits[i]);
+    draw_text(ST_REG, (int)x + 28, (int)y + 204 + i * 22, FS_SMALL, fade(T.text_soft, pa), credits[i]);
 }
 
 /* Nom affiche du fond d'ecran : nom du fichier sans extension, ou "Thème". */
@@ -94,6 +101,8 @@ static void wall_display_name(const char *path, char *out, int n) {
 
 static void draw_settings(int row) {
   float pa = g_pa;
+  static int last_sel = -2, last_grp = -2; /* texte qui defile : repart du debut a chaque changement de ligne */
+  if (set_sel != last_sel || set_group != last_grp) last_sel = set_sel, last_grp = set_group, marquee_t0 = g_time;
   draw_text(ST_SEMI, CONTENT_X + g_ox, 80, FS_SECTION, fade(T.text, pa),
             set_group < 0 ? "Réglages" : set_group_names[set_group]);
   if (set_group < 0) {
@@ -111,15 +120,15 @@ static void draw_settings(int row) {
       } else if (g == SG_NET)
         wifi_bars(x + 32, y + 27, 4, ic);
       else
-        draw_set_icon(g == 0 ? 4 : g == 1 ? 2 : g == SG_SYS ? ICO_DOWNLOAD : 12, x + 32, y + 27, ic);
+        draw_set_icon(g == 0 ? 4 : g == 1 ? 2 : g == SG_SYS ? ICO_SYSTEM : 12, x + 32, y + 27, ic);
       draw_text(ST_SEMI, (int)x + 58, (int)y + 25, FS_BODY, fade(T.text, pa), set_group_names[g]);
-      draw_text(ST_REG, (int)x + 58, (int)y + 44, FS_SMALL, fade(T.muted, pa), set_group_desc[g]);
+      draw_marquee(ST_REG, (int)x + 58, (int)y + 44, FS_SMALL, (int)w - 58 - 48, fade(T.muted, pa), set_group_desc[g], sel);
       draw_tri(x + w - 34, y + 20, 10, 14, 1, fade(T.text_soft, pa));
     }
-    draw_text(ST_REG, CONTENT_X + g_ox, 472, FS_SMALL, fade(T.muted, pa),
-              "Images (" DATA_DIR ") : covers, backgrounds, systems, icons   (SELECT : choisir)");
-    draw_text(ST_REG, CONTENT_X + g_ox, 494, FS_SMALL, fade(T.muted, pa),
-              "Fonds d'écran : " DATA_DIR "/wallpapers   (PNG ou JPG, 960 x 544)");
+    draw_marquee(ST_REG, CONTENT_X + g_ox, 472, FS_SMALL, 640, fade(T.muted, pa),
+                 "Images (" DATA_DIR ") : covers, backgrounds, systems, icons   (SELECT : choisir)", 0);
+    draw_marquee(ST_REG, CONTENT_X + g_ox, 494, FS_SMALL, 640, fade(T.muted, pa),
+                 "Fonds d'écran : " DATA_DIR "/wallpapers   (PNG ou JPG, 960 x 544)", 0);
     return;
   }
   if (set_group == SG_ABOUT) {
@@ -137,15 +146,20 @@ static void draw_settings(int row) {
       [SR_EMU] = "Émulateurs", [SR_REGION] = "Région des jaquettes", [SR_LANG] = "Langue / Language",
       [SR_UPD] = "Mise à jour", [SR_UPD_AUTO] = "Chercher au démarrage", [SR_UPD_INSTALL] = "Installer automatiquement", [SR_NEWS] = "Nouveautés",
       [SR_RETURN] = "Retour dans Area Play après un jeu",
-      [SR_SNOW] = "Animation du thème", [SR_SPLASH_BG] = "Fond d'écran démarrage", [SR_NET_STATE] = "État", [SR_NET_IP] = "Adresse IP", [SR_NET_TEST] = "Tester la connexion", [SR_TRANSFER] = "Transfert Wi-Fi", [SR_STORAGE] = "Stockage", [SR_SAVES] = "Sauvegardes", [SR_LAUNCHER] = "Aides"};
+      [SR_SNOW] = "Animation du thème", [SR_SPLASH_BG] = "Fond d'écran démarrage", [SR_NET_STATE] = "État", [SR_NET_IP] = "Adresse IP", [SR_NET_TEST] = "Tester la connexion", [SR_TRANSFER] = "Transfert Wi-Fi", [SR_STORAGE] = "Stockage", [SR_SAVES] = "Sauvegardes", [SR_LAUNCHER] = "Aides", [SR_XFER] = "Transfert de jeux",
+      [SR_SGDB] = "SteamGridDB", [SR_SGDB_KEY] = "Clé SteamGridDB", [SR_SGDB_TINT] = "Teinte selon le jeu",
+      [SR_SGDB_ZOOM] = "Zoom lent sur la bannière", [SR_TILE_FRAME] = "Cadre des tuiles"};
   static const int icon_of[SETTINGS_N] = { /* icone de chaque ligne (fichiers : assets/icons/ICONES.txt) */
       [SR_BACKDROP] = ICO_BACKDROP, [SR_GLOSS] = ICO_GLOSS, [SR_THEME] = ICO_THEME, [SR_ACCENT] = ICO_ACCENT,
       [SR_VIEW] = ICO_VIEW, [SR_SHOW_ID] = ICO_ID, [SR_HIDDEN] = ICO_HIDDEN, [SR_SCAN] = ICO_SCAN,
       [SR_DELETE] = ICO_DELETE, [SR_SORT] = ICO_SORT, [SR_DOWNLOAD] = ICO_DOWNLOAD, [SR_SYS_MODE] = ICO_SYS_TILES,
       [SR_WALL] = ICO_WALL, [SR_WALL_DIM] = ICO_DIM, [SR_MSAA] = ICO_MSAA, [SR_FPS] = ICO_FPS,
-      [SR_BD_ICON] = ICO_BD_ICON, [SR_SOUND] = ICO_SOUND, [SR_EMU] = ICO_SYS_TILES, [SR_REGION] = ICO_DOWNLOAD, [SR_LANG] = ICO_ID,
-      [SR_UPD] = ICO_DOWNLOAD, [SR_UPD_AUTO] = ICO_SCAN, [SR_UPD_INSTALL] = ICO_DOWNLOAD, [SR_NEWS] = ICO_LIBRARY, [SR_RETURN] = ICO_PLAY,
-      [SR_SNOW] = ICO_THEME, [SR_SPLASH_BG] = ICO_WALL, [SR_NET_STATE] = -1, [SR_NET_IP] = ICO_ID, [SR_NET_TEST] = ICO_SEARCH, [SR_TRANSFER] = ICO_DOWNLOAD, [SR_STORAGE] = ICO_LIBRARY, [SR_SAVES] = ICO_DOWNLOAD, [SR_LAUNCHER] = ICO_PLAY};
+      [SR_BD_ICON] = ICO_BD_ICON, [SR_SOUND] = ICO_SOUND, [SR_EMU] = ICO_EMUS, [SR_REGION] = ICO_REGION, [SR_LANG] = ICO_LANG,
+      [SR_UPD] = ICO_UPD, [SR_UPD_AUTO] = ICO_UPD_AUTO, [SR_UPD_INSTALL] = ICO_UPD_INSTALL, [SR_NEWS] = ICO_NEWS, [SR_RETURN] = ICO_PLAY,
+      [SR_SNOW] = ICO_ANIM, [SR_SPLASH_BG] = ICO_SPLASH, [SR_NET_STATE] = -1, [SR_NET_IP] = ICO_IP, [SR_NET_TEST] = ICO_NET_TEST,
+      [SR_TRANSFER] = ICO_WIFI_XFER, [SR_STORAGE] = ICO_STORAGE, [SR_SAVES] = ICO_DOWNLOAD, [SR_LAUNCHER] = ICO_HELP, [SR_XFER] = ICO_GAME_XFER,
+      [SR_SGDB] = ICO_DOWNLOAD, [SR_SGDB_KEY] = ICO_DOWNLOAD, [SR_SGDB_TINT] = ICO_BACKDROP, [SR_SGDB_ZOOM] = ICO_BACKDROP,
+      [SR_TILE_FRAME] = ICO_SYS_TILES};
   for (int kk = 0, nk = set_count(set_group); kk < nk; ++kk) {
     int i = set_row_at(set_group, kk);
     float y = 92 + kk * 36 + (i == SR_DELETE ? 18 : 0), w = 640, h = 32; /* espace avant Supprimer : pas d'appui par erreur */
@@ -157,28 +171,37 @@ static void draw_settings(int row) {
                sel ? T.acc : T.card_border, pa);
     if (sel && opt_gloss) gloss(x, y, w, h, 11, 0.45f, 24, pa);
     if (i == SR_NET_STATE) wifi_bars(x + 32, y + 16, 4, fade(sel ? T.acc_text : T.text_soft, pa));
-    else if (i == SR_STORAGE) draw_cylinder(x + 32, y + 16, fade(sel ? T.acc_text : T.text_soft, pa));
     else if (i == SR_SAVES) draw_memcard_sync(x + 32, y + 16, fade(sel ? T.acc_text : T.text_soft, pa));
     else draw_set_icon(icon_of[i], x + 32, y + 16,
                        i == SR_ACCENT ? fade(T.acc, pa) : fade(sel ? T.acc_text : T.text_soft, pa));
-    draw_text(ST_REG, (int)x + 58, (int)y + 23, FS_BODY, fade(T.text, pa), labels[i]);
-
-    float rx = x + w - 24;
-    if (i == SR_NEWS || i == SR_TRANSFER || i == SR_STORAGE || i == SR_SAVES || i == SR_LAUNCHER) { /* fleche : ouvre la fenetre */
+    float rx = x + w - 24, vl = rx; /* vl : bord gauche de la valeur, le nom s'arrete avant */
+    if (i == SR_NEWS || i == SR_TRANSFER || i == SR_STORAGE || i == SR_SAVES || i == SR_LAUNCHER || i == SR_XFER) { /* fleche : ouvre la fenetre */
       draw_tri(rx - 10, y + 17, 10, 14, 1, fade(T.text_soft, pa));
+      vl = rx - 20;
+    } else if (i == SR_SGDB || i == SR_SGDB_KEY) { /* etat de la cle, fleche : ouvre le sous-menu / le clavier */
+      char v[48];
+      if (i == SR_SGDB) snprintf(v, sizeof(v), "%s", L(!sg_has_key() ? "Aucune clé" : sg_bad_key ? "Clé refusée" : "Vue Vitrine"));
+      else sg_key_text(v, sizeof(v));
+      draw_tri(rx - 10, y + 17, 10, 14, 1, fade(T.text_soft, pa));
+      draw_text_right(ST_REG, (int)(rx - 24), (int)y + 23, FS_BODY, fade(sg_has_key() ? T.text : T.muted, pa), v);
+      vl = rx - 24 - text_w(ST_REG, FS_BODY, v);
     } else if (i == SR_UPD) { /* etat de la mise a jour */
       char v[96];
       upd_status_text(v, sizeof(v));
       draw_text_right(ST_SEMI, (int)rx, (int)y + 23, FS_BODY, fade(T.text, pa), v);
+      vl = rx - text_w(ST_SEMI, FS_BODY, v);
     } else if (i == SR_NET_STATE || i == SR_NET_IP || i == SR_NET_TEST) { /* valeurs du reseau (texte seul) */
       char v[64];
       if (i == SR_NET_STATE) net_state_text(v, sizeof(v));
       else if (i == SR_NET_IP) net_ip_text(v, sizeof(v));
       else snprintf(v, sizeof(v), "%s", net_test_msg[0] ? net_test_msg : L("Appuie sur X"));
       draw_text_right(ST_SEMI, (int)rx, (int)y + 23, FS_BODY, fade(i == SR_NET_TEST && !net_test_msg[0] ? T.muted : T.text, pa), v);
+      vl = rx - text_w(ST_SEMI, FS_BODY, v);
     } else if (i == SR_BACKDROP || i == SR_GLOSS || i == SR_SHOW_ID || i == SR_MSAA || i == SR_FPS || i == SR_BD_ICON ||
-               i == SR_SNOW || i == SR_SPLASH_BG || i == SR_UPD_AUTO || i == SR_UPD_INSTALL || i == SR_RETURN) { /* interrupteurs */
-      int on = i == SR_BACKDROP ? opt_backdrop : i == SR_GLOSS ? opt_gloss : i == SR_SHOW_ID ? opt_show_id
+               i == SR_SNOW || i == SR_SPLASH_BG || i == SR_UPD_AUTO || i == SR_UPD_INSTALL || i == SR_RETURN ||
+               i == SR_SGDB_TINT || i == SR_SGDB_ZOOM || i == SR_TILE_FRAME) { /* interrupteurs */
+      int on = i == SR_SGDB_TINT ? opt_sg_tint : i == SR_SGDB_ZOOM ? opt_sg_zoom : i == SR_TILE_FRAME ? opt_tile_frame
+               : i == SR_BACKDROP ? opt_backdrop : i == SR_GLOSS ? opt_gloss : i == SR_SHOW_ID ? opt_show_id
                : i == SR_MSAA ? opt_msaa : i == SR_FPS ? opt_fps : i == SR_SNOW ? opt_snow
                : i == SR_SPLASH_BG ? opt_splash_bg : i == SR_UPD_AUTO ? opt_upd_check : i == SR_UPD_INSTALL ? opt_upd_install
                : i == SR_RETURN ? opt_return : opt_bd_icon;
@@ -187,12 +210,14 @@ static void draw_settings(int row) {
       draw_switch(rx - 46, y + 5, on, pa);
       draw_text_right(ST_REG, (int)(rx - 46 - 14), (int)y + 23, FS_BODY,
                       fade(on ? T.text : T.muted, pa), txt);
+      vl = rx - 46 - 14 - text_w(ST_REG, FS_BODY, txt);
     } else if (i == SR_WALL) {
       char wn[48];
       wall_display_name(wall_path, wn, sizeof(wn));
       draw_tri(rx - 10, y + 17, 10, 14, 1, fade(T.text_soft, pa));
       draw_text_right(ST_SEMI, (int)(rx - 10 - 14), (int)y + 23, FS_BODY,
                       fade(wall_path[0] ? T.text : T.muted, pa), wn);
+      vl = rx - 10 - 14 - text_w(ST_SEMI, FS_BODY, wn);
     } else if (i == SR_THEME || i == SR_ACCENT || i == SR_VIEW || i == SR_SORT || i == SR_SYS_MODE || i == SR_WALL_DIM ||
                i == SR_SOUND || i == SR_REGION || i == SR_LANG) {
       const char *txt = i == SR_LANG ? lang_names[lang_index()] : i == SR_REGION ? region_names[opt_region & 3]
@@ -207,6 +232,7 @@ static void draw_settings(int row) {
       int tw = text_w(ST_SEMI, FS_BODY, txt);
       float lx = rx - 10 - 14 - tw - 14 - 10;
       draw_tri(lx, y + 17, 10, 14, -1, ac);
+      vl = lx - 10;
     } else if (i == SR_HIDDEN) {
       int hc = hidden_count();
       char txt[32];
@@ -215,10 +241,14 @@ static void draw_settings(int row) {
       draw_tri(rx - 10, y + 17, 10, 14, 1, fade(T.text_soft, pa));
       draw_text_right(ST_REG, (int)(rx - 10 - 14), (int)y + 23, FS_BODY,
                       fade(hc ? T.text : T.muted, pa), txt);
+      vl = rx - 10 - 14 - text_w(ST_REG, FS_BODY, txt);
     } else {
       draw_text_right(ST_REG, (int)rx, (int)y + 23, FS_BODY, fade(T.muted, pa),
                       "Appuie sur X");
+      vl = rx - text_w(ST_REG, FS_BODY, "Appuie sur X");
     }
+    int lw = (int)(vl - 16 - (x + 58));
+    draw_marquee(ST_REG, (int)x + 58, (int)y + 23, FS_BODY, lw < 120 ? 120 : lw, fade(T.text, pa), labels[i], sel);
   }
   if (set_group == 2) draw_text(ST_REG, CONTENT_X + g_ox, 470, FS_SMALL, fade(T.text_soft, pa), scan_info);
   if (set_group == 0 && opt_msaa != msaa_active)
@@ -256,6 +286,10 @@ static Game **current_list(int page, int level, int sys, int *n) {
   if (page == 4) {
     *n = fav_n;
     return fav_ptrs;
+  }
+  if (page == PG_STATS) { /* Mes stats : pas de liste de jeux */
+    *n = 1;
+    return NULL;
   }
   if (page == PG_SEARCH) {
     *n = search_n;

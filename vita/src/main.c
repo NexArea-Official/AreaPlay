@@ -38,7 +38,7 @@
 #endif
 #define VF_EDITION "VITA EDITION" /* affiche seulement sur l'ecran de chargement */
 #ifndef VF_VERSION_NUM /* une version de test peut le changer (AP_TEST_VERSION dans CMake) */
-#define VF_VERSION_NUM "1.2" /* numero : garder en phase avec build.cmd et CMakeLists.txt */
+#define VF_VERSION_NUM "1.3" /* numero : garder en phase avec build.cmd et CMakeLists.txt */
 #endif
 #define VF_VERSION VF_APP_NAME " " VF_VERSION_NUM
 
@@ -111,11 +111,12 @@ enum {
   SR_BACKDROP, SR_GLOSS, SR_THEME, SR_ACCENT, SR_VIEW, SR_SHOW_ID, SR_HIDDEN, SR_SCAN,
   SR_DELETE, SR_SORT, SR_DOWNLOAD, SR_SYS_MODE, SR_WALL, SR_WALL_DIM, SR_MSAA, SR_FPS, SR_BD_ICON, SR_SOUND, SR_EMU, SR_REGION, SR_LANG,
   SR_SNOW, SR_NET_STATE, SR_NET_IP, SR_NET_TEST, SR_SPLASH_BG,
-  SR_RETURN, SR_UPD_AUTO, SR_UPD, SR_UPD_INSTALL, SR_NEWS, SR_TRANSFER, SR_STORAGE, SR_SAVES, SR_LAUNCHER, SETTINGS_N
+  SR_RETURN, SR_UPD_AUTO, SR_UPD, SR_UPD_INSTALL, SR_NEWS, SR_TRANSFER, SR_STORAGE, SR_SAVES, SR_LAUNCHER, SR_XFER,
+  SR_SGDB, SR_SGDB_KEY, SR_SGDB_TINT, SR_SGDB_ZOOM, SR_TILE_FRAME, SETTINGS_N
 };
 
 enum { ST_REG = 0, ST_SEMI = 1 };
-enum { VIEW_TILE = 0, VIEW_GRID = 1, VIEW_LIST = 2, VIEW_CATALOG = 3, VIEW_COUNT = 4 };
+enum { VIEW_TILE = 0, VIEW_GRID = 1, VIEW_LIST = 2, VIEW_CATALOG = 3, VIEW_SHOWCASE = 4, VIEW_COUNT = 5 };
 
 /* ======================================================================
  *  Le code est reparti dans src/parties/ (un fichier par theme), inclus ici
@@ -148,13 +149,20 @@ static void return_toggle(void);
 #include "parties/vf_page_reglages.c"
 #include "parties/vf_fenetres.c"
 #include "parties/vf_reseau.c"
+#include "parties/vf_sgdb.c"
 #include "parties/vf_sons.c"
 #include "parties/vf_modales.c"
 #include "parties/vf_maj.c"
 #include "parties/vf_rapide.c"
 #include "parties/vf_transfert.c"
+#include "parties/vf_jeux_transfert.c"
 #include "parties/vf_sauvegardes_jeux.c"
 #include "parties/vf_stockage.c"
+#include "parties/vf_launcher.c"
+/* vita-elf-create (SDK) plante (code 0xC0000374) quand le code finit a moins de ~4 Ko d'une limite de 64 Ko : ses
+ * tables n'y tiennent plus. Si ca arrive, changer la taille de cette reserve (0 a 8 Ko) suffit a decaler la fin. */
+__attribute__((used)) static const char elf_pad[4096] = {1};
+#include "parties/vf_stats.c"
 /* ======================================================================
  *  Programme principal
  * ====================================================================== */
@@ -327,6 +335,7 @@ int main(void) {
 
   /* Premier demarrage : lecture complete. Ensuite : cache (avec ecran d'attente). */
   build_library(0);
+  if (sg_has_key()) sg_start(); /* images SteamGridDB : liste des images et cache prepares des le demarrage */
   preload_first_images();
 
   for (int i = 0; i < (int)SYSTEM_COUNT; ++i) load_system_icon(&systems[i]);
@@ -373,6 +382,7 @@ int main(void) {
     g_time += dt > 0.1f ? 0.1f : dt;
     aide_check();     /* ISO PSP sans bulle de lancement : aide, une seule fois */
     sv_auto_backup(); /* retour d'un jeu : sa sauvegarde est copiee (en arriere-plan, une fois l'appli ouverte) */
+    if (g_intro <= 0.0f && !upd_screen_on() && !svp_open && !aide_open && !conf_open && !qm_open) rc_auto(); /* bilan de l'annee */
     last_time = now_us;
     if (dt > 0.1f) dt = 0.1f;
 
@@ -395,8 +405,9 @@ int main(void) {
       unsigned int dirs = pad_dirs | stick_dirs;
       unsigned int dnew = dirs & ~prev_dirs;
       int modal = picker_open || menu_open || hid_open || conf_open || sm_open || kb_open || info_open || dl_open ||
-                  wp_open || ct_open || cm_open || em_open || alt_open || qm_open || nv_open || tf_open || sv_open || svl_open || sto_open;
-      int rep_ok = modal || g_zone == ZONE_CONTENT; /* pas de repetition dans le menu de gauche */
+                  wp_open || ct_open || cm_open || em_open || alt_open || pk_open || qm_open || nv_open || tf_open || xf_open || rc_open || sv_open || svl_open || sto_open;
+      int rail = !modal && g_zone == ZONE_RAIL;
+      int rep_ok = modal || g_zone == ZONE_CONTENT || rail; /* menu de gauche : haut / bas seulement, plus lent */
       pressed = (pressed & ~(SCE_CTRL_UP | SCE_CTRL_DOWN | SCE_CTRL_LEFT | SCE_CTRL_RIGHT)) | dnew;
       for (int k = 0; k < 4; ++k) {
         if (!(dirs & dbits[k])) {
@@ -411,9 +422,10 @@ int main(void) {
         hold[k] += dt;
         int horiz = k >= 2;
         if (page == 3 && g_zone == ZONE_CONTENT && !modal && horiz) continue; /* reglages : pas de bascule en boucle */
+        if (rail && horiz) continue;
         if (rep_ok && hold[k] >= next_fire[k]) {
           pressed |= dbits[k];
-          next_fire[k] += (pad_dirs & dbits[k]) ? 0.11f : 0.08f; /* stick un peu plus rapide */
+          next_fire[k] += rail ? 0.18f : (pad_dirs & dbits[k]) ? 0.11f : 0.08f; /* stick un peu plus rapide */
         }
       }
       prev_dirs = dirs;
@@ -444,6 +456,7 @@ int main(void) {
     rail_ids[rail_n++] = PG_COLL;
     if (fav_n > 0) rail_ids[rail_n++] = PG_FAV;
     rail_ids[rail_n++] = PG_HB;
+    rail_ids[rail_n++] = PG_STATS;
     rail_ids[rail_n++] = PG_SETTINGS;
     if (page == PG_FAV && fav_n == 0) { /* plus aucun favori : retour au choix du systeme */
       page = PG_GAMES;
@@ -475,6 +488,7 @@ int main(void) {
     dl_poll();
     upd_poll(dt);
     alt_poll();
+    pk_poll();
 
     /* ---- Ecran tactile : toucher = choisir / valider, glisser = faire defiler ---- */
     {
@@ -483,13 +497,14 @@ int main(void) {
       static unsigned int q_dir;
       static int q_n;
       int other_modal = picker_open || menu_open || hid_open || conf_open || sm_open || kb_open || dl_open ||
-                        wp_open || ct_open || cm_open || em_open || alt_open || qm_open || nv_open || tf_open || sv_open || svl_open || sto_open || upd_screen_on();
+                        wp_open || ct_open || cm_open || em_open || alt_open || pk_open || qm_open || nv_open || tf_open || xf_open || rc_open || sv_open || svl_open || sto_open || upd_screen_on();
       int mode = 1; /* 1 = horizontal, 2 = vertical, 3 = les deux */
       float stepH = 80.0f, stepV = 40.0f;
       if (info_open) mode = 0;
       else if (other_modal) { mode = 3; stepH = 48.0f; stepV = 44.0f; }
       else if (g_zone == ZONE_RAIL) { mode = 2; stepV = 40.0f; }
       else if (page == 3) { mode = 2; stepV = set_group < 0 ? 50.0f : 36.0f; }
+      else if (page == PG_STATS) { mode = 2; stepV = 60.0f; }
       else if (in_games && opt_view == VIEW_LIST) { mode = 2; stepV = 38.0f; }
       else if (in_games && opt_view == VIEW_GRID) { mode = 3; stepV = 90.0f; }
       else if (in_games && opt_view == VIEW_CATALOG && cat_grid) { mode = 3; stepV = 90.0f; }
@@ -674,7 +689,7 @@ int main(void) {
    (unsigned)info_open * 127u + (unsigned)conf_open * 131u + (unsigned)rail_quit * 137u +                   \
    (unsigned)cur_system * 139u + (unsigned)cur_coll * 149u + (unsigned)em_sel * 151u + (unsigned)em_open * 157u + \
    (unsigned)alt_sel * 163u + (unsigned)kb_focus * 167u + (unsigned)kb_res_sel * 173u + (unsigned)kb_page * 179u + \
-   (unsigned)kb_cur * 181u + (unsigned)qm_open * 191u + (unsigned)qm_sel * 193u + (unsigned)upd_card * 197u + (unsigned)nv_open * 199u + (unsigned)nv_top * 211u + (unsigned)tf_open * 223u + (unsigned)sv_open * 227u + (unsigned)sv_sel * 229u + (unsigned)sv_confirm * 233u + (unsigned)sv_ncopies * 239u + (unsigned)svl_open * 241u + (unsigned)svl_sel * 251u + (unsigned)sto_open * 257u + (unsigned)sto_done * 263u)
+   (unsigned)kb_cur * 181u + (unsigned)qm_open * 191u + (unsigned)qm_sel * 193u + (unsigned)upd_card * 197u + (unsigned)nv_open * 199u + (unsigned)nv_top * 211u + (unsigned)tf_open * 223u + (unsigned)xf_open * 269u + xf_ui * 271u + (unsigned)xf_step * 277u + (unsigned)sv_open * 227u + (unsigned)sv_sel * 229u + (unsigned)sv_confirm * 233u + (unsigned)sv_ncopies * 239u + (unsigned)svl_open * 241u + (unsigned)svl_sel * 251u + (unsigned)sto_open * 257u + (unsigned)sto_done * 263u + (unsigned)st_sel * 281u + (unsigned)tr_open * 283u + (unsigned)tr_sel * 293u + (unsigned)tr_fam * 307u + (unsigned)tr_sheet * 311u + (unsigned)rc_page * 313u + (unsigned)rc_open * 317u + (unsigned)pk_open * 331u + (unsigned)pk_sel * 337u + (unsigned)pk_tab * 347u)
     unsigned ui_before = UI_STATE(), keys_in = pressed;
 
     /* ---- START maintenu : menu rapide (si le bouton PS ne l'ouvre pas) ; START bref : comme avant ---- */
@@ -683,7 +698,7 @@ int main(void) {
       static float start_hold;
       static int start_long, start_blocked;
       int other = picker_open || menu_open || hid_open || conf_open || sm_open || kb_open || info_open || dl_open ||
-                  wp_open || ct_open || cm_open || em_open || alt_open || nv_open || tf_open || sv_open || svl_open || sto_open;
+                  wp_open || ct_open || cm_open || em_open || alt_open || pk_open || nv_open || tf_open || xf_open || rc_open || sv_open || svl_open || sto_open;
       if ((pressed & SCE_CTRL_START) && (other || qm_open)) start_blocked = 1; /* START pour une fenetre : pas d'action */
       if (pad.buttons & SCE_CTRL_START) {
         start_hold += dt;
@@ -707,13 +722,16 @@ int main(void) {
     /* ---- Carte de mise a jour (en haut a droite, sans fenetre ouverte) : X et O sont pour elle ---- */
     if (upd_card == 1 && upd_card_has() && (pressed & (SCE_CTRL_CROSS | SCE_CTRL_CIRCLE)) &&
         !(picker_open || menu_open || hid_open || conf_open || sm_open || kb_open || info_open || dl_open || wp_open ||
-          ct_open || cm_open || em_open || alt_open || qm_open || nv_open || tf_open || sv_open || svl_open || sto_open || svp_open || aide_open)) {
+          ct_open || cm_open || em_open || alt_open || pk_open || qm_open || nv_open || tf_open || xf_open || rc_open || sv_open || svl_open || sto_open || svp_open || aide_open)) {
       upd_card_key(pressed);
       pressed &= ~(SCE_CTRL_CROSS | SCE_CTRL_CIRCLE);
     }
 
     /* ---- Fenetres modales : elles prennent toutes les touches ---- */
-    if (svp_open) { /* sauvegarde plus recente au lancement */
+    if (rc_open) { /* bilan de l'annee, en plein ecran */
+      rc_input(pressed);
+      pressed = 0;
+    } else if (svp_open) { /* sauvegarde plus recente au lancement */
       svp_input(pressed);
       pressed = 0;
     } else if (aide_open) { /* aide bulle "Area Play Launcher" */
@@ -721,6 +739,13 @@ int main(void) {
       pressed = 0;
     } else if (tf_open) {
       tf_input(pressed);
+      pressed = 0;
+    } else if (xf_open && !kb_open) { /* Transfert de jeux (le clavier de l'adresse passe avant) */
+      xf_input(pressed);
+      if (xf_rescan_req && !xf_open) { /* oui a "Scanner la bibliotheque ?" en quittant */
+        xf_rescan_req = 0;
+        do_rescan = 1;
+      }
       pressed = 0;
     } else if (svl_open && sv_open) { /* Sauvegardes : actions du jeu choisi */
       sv_input(pressed);
@@ -800,6 +825,9 @@ int main(void) {
         } else if (menu_sel == MI_ALTCOVER) {
           menu_open = 0;
           alt_open_for(g);
+        } else if (menu_sel == MI_SGDB) {
+          menu_open = 0;
+          pk_open_for(g);
         } else if (menu_sel == MI_IMAGE) {
           menu_open = 0;
           pick_bg = 0; /* onglet Jaquette ; L / R : onglet Fond */
@@ -810,6 +838,12 @@ int main(void) {
         } else if (menu_sel == MI_DL) {
           menu_open = 0;
           dl_start(g);
+        } else if (menu_sel == MI_DELETE) { /* confirmation avant de supprimer de la carte */
+          menu_open = 0;
+          conf_game = g;
+          conf_size = gd_size(g);
+          conf_kind = 7;
+          conf_open = 1;
         } else if (menu_sel == MI_HIDE) {
           set_hidden(menu_game, 1);
           snprintf(toast_text, sizeof(toast_text), "Jeu masqué (Réglages > Jeux masqués)");
@@ -886,6 +920,15 @@ int main(void) {
           snprintf(toast_text, sizeof(toast_text), L("Aucun jeu ne correspond à « %s »"), kb_text);
           toast_time = 2.5f;
         }
+      } else if (kb_ok && kb_mode == KB_SGDB_KEY) { /* cle SteamGridDB */
+        if (sg_set_key(kb_text)) {
+          snprintf(toast_text, sizeof(toast_text), "%s", kb_text[0] ? "Clé SteamGridDB enregistrée" : "Clé SteamGridDB retirée");
+          kb_open = 0;
+        } else snprintf(toast_text, sizeof(toast_text), "Clé invalide : 32 caractères, chiffres et lettres a à f");
+        toast_time = 3.0f;
+      } else if (kb_ok && kb_mode == KB_XF_ADDR) { /* Transfert de jeux : adresse de l'autre appareil */
+        kb_open = 0;
+        xf_connect_addr(kb_text);
       } else if (kb_ok && kb_mode == KB_GAME_RENAME) {
         if (kb_game) game_rename(kb_game, kb_text);
         snprintf(toast_text, sizeof(toast_text), kb_text[0] ? "Jeu renommé" : "Nom d'origine rétabli");
@@ -986,6 +1029,17 @@ int main(void) {
       }
       if (pressed & SCE_CTRL_CIRCLE) sm_open = 0;
       pressed &= SCE_CTRL_START;
+    } else if (pk_open) { /* images SteamGridDB du jeu */
+      if (pressed & SCE_CTRL_LTRIGGER) pk_set_tab(pk_tab - 1);
+      if (pressed & SCE_CTRL_RTRIGGER) pk_set_tab(pk_tab + 1);
+      if (pk_state == 2) {
+        int prev = pk_tab == 3 ? SCE_CTRL_UP : SCE_CTRL_LEFT, next = pk_tab == 3 ? SCE_CTRL_DOWN : SCE_CTRL_RIGHT;
+        if ((pressed & prev) && pk_sel > 0) --pk_sel;
+        if ((pressed & next) && pk_sel < pk_n - 1) ++pk_sel;
+        if (pressed & SCE_CTRL_CROSS) pk_choose();
+      }
+      if ((pressed & SCE_CTRL_CIRCLE) && pk_state != 3) pk_open = 0;
+      pressed &= SCE_CTRL_START;
     } else if (alt_open) { /* autre version de la jaquette */
       if (alt_state == 2) {
         if ((pressed & SCE_CTRL_UP) && alt_sel > 0) --alt_sel;
@@ -1023,7 +1077,22 @@ int main(void) {
       if (pressed & SCE_CTRL_CIRCLE) hid_open = 0;
       pressed &= SCE_CTRL_START;
     } else if (conf_open) {
-      if ((pressed & SCE_CTRL_CROSS) && conf_kind == 6) { /* installer le plugin de retour, puis redemarrer */
+      if ((pressed & SCE_CTRL_CROSS) && conf_kind == 7) { /* supprimer le jeu de la carte */
+        conf_open = 0;
+        char err[96] = "";
+        draw_splash(L(conf_game && !conf_game->src_path[0] ? "Désinstallation..." : "Suppression..."));
+        if (conf_game && gd_delete(conf_game, err, sizeof(err))) {
+          shown = prev_shown = NULL;
+          bg_wait = NULL;
+          if (selected > 0) --selected; /* on reste a cote du jeu supprime */
+          preload_first_images();
+          snprintf(toast_text, sizeof(toast_text), "%s", L("Jeu supprimé"));
+        } else {
+          snprintf(toast_text, sizeof(toast_text), "%s", err[0] ? err : L("Suppression impossible"));
+        }
+        conf_game = NULL;
+        toast_time = 3.0f;
+      } else if ((pressed & SCE_CTRL_CROSS) && conf_kind == 6) { /* installer le plugin de retour, puis redemarrer */
         conf_open = 0;
         return_install_confirmed();
       } else if ((pressed & SCE_CTRL_CROSS) && conf_kind == 5) { /* installer la mise a jour */
@@ -1126,6 +1195,9 @@ int main(void) {
         did_enter = 1;
       }
       if (down || left || circle) g_zone = ZONE_RAIL;
+    } else if (page == PG_STATS) { /* Mes stats (et trophees) */
+      if (st_input(up, down, left, right, lt, rt, cross, circle)) g_zone = ZONE_RAIL;
+      up = down = left = right = lt = rt = cross = circle = 0;
     } else if (page == 3) {
       /* Reglages : menu principal (4 groupes), puis sous-menu ; gauche/droite/X changent la valeur. */
       if (set_group < 0) {
@@ -1151,7 +1223,8 @@ int main(void) {
                       setting_row == SR_SCAN || setting_row == SR_HIDDEN || setting_row == SR_EMU ||
                       setting_row == SR_NET_STATE || setting_row == SR_NET_IP || setting_row == SR_NET_TEST ||
                       setting_row == SR_UPD || setting_row == SR_NEWS || setting_row == SR_TRANSFER ||
-                      setting_row == SR_STORAGE || setting_row == SR_SAVES || setting_row == SR_LAUNCHER;
+                      setting_row == SR_STORAGE || setting_row == SR_SAVES || setting_row == SR_LAUNCHER || setting_row == SR_XFER ||
+                      setting_row == SR_SGDB || setting_row == SR_SGDB_KEY;
       if (left && !is_action) change_setting(setting_row, -1);
       if (right || cross) {
         if (setting_row == SR_WALL) {
@@ -1169,6 +1242,14 @@ int main(void) {
           net_test_start();
         } else if (setting_row == SR_TRANSFER) {
           tf_start();
+        } else if (setting_row == SR_XFER) {
+          xf_start();
+        } else if (setting_row == SR_SGDB) { /* sous-menu SteamGridDB */
+          set_group = SG_SGDB;
+          set_sel = 0;
+          setting_row = set_row_at(set_group, 0);
+        } else if (setting_row == SR_SGDB_KEY) {
+          kb_start_ex(KB_SGDB_KEY, 0, sg_key());
         } else if (setting_row == SR_NEWS) {
           nv_open_win();
         } else if (setting_row == SR_STORAGE) {
@@ -1198,7 +1279,11 @@ int main(void) {
           change_setting(setting_row, +1);
         }
       }
-      if (circle) { /* retour au menu des reglages */
+      if (circle && set_group == SG_SGDB) { /* SteamGridDB : retour a Bibliotheque, sur sa ligne */
+        set_group = SG_LIB;
+        set_sel = 0;
+        while (set_row_at(set_group, set_sel) != SR_SGDB && set_sel < set_count(set_group) - 1) ++set_sel;
+      } else if (circle) { /* retour au menu des reglages */
         set_sel = set_group;
         set_group = -1;
       }
@@ -1350,7 +1435,7 @@ int main(void) {
     /* START sur la tuile d'un systeme ajoute : le retirer (apres confirmation) */
     if (start_tap && page == PG_GAMES && games_level == 0 && g_zone == ZONE_CONTENT && /* START bref (relache) */
         selected < (int)SYSTEM_COUNT && sys_move_si < 0 && !conf_open && !menu_open && !picker_open && !sm_open &&
-        !kb_open && !hid_open && !ct_open && !cm_open && !em_open && !alt_open && !info_open && !dl_open && !wp_open) {
+        !kb_open && !hid_open && !ct_open && !cm_open && !em_open && !alt_open && !pk_open && !info_open && !dl_open && !wp_open) {
       int si = sys_order[selected];
       if (si < 2) {
         snprintf(toast_text, sizeof(toast_text), "PS Vita et PSP ne peuvent pas être retirés");
@@ -1395,6 +1480,7 @@ int main(void) {
       set_group = -1;
       set_sel = 0;
       selected = 0;
+      if (page == PG_STATS) st_reset(); /* Mes stats : les sections s'animent a nouveau */
       page_alpha = 0.0f;
       page_slide = 24.0f;
       reset_focus();
@@ -1471,7 +1557,7 @@ int main(void) {
     }
 
     /* ---- Options d'un jeu / choix d'image d'un systeme (touche SELECT) ---- */
-    if ((pressed & SCE_CTRL_SELECT) && !picker_open && !menu_open && !sm_open && page != 3) {
+    if ((pressed & SCE_CTRL_SELECT) && !picker_open && !menu_open && !sm_open && page != 3 && page != PG_STATS) {
       if (can_pick_sys) {
         pick_bg = 0;
         picker_open_for(NULL, sys_order[selected]);
@@ -1483,6 +1569,7 @@ int main(void) {
         menu_game = hero;
         menu_sel = 0;
         menu_saves = !sv_auto_busy && sv_game_has(hero);
+        menu_can_del = gd_can(hero);
         menu_open = 1;
       } else {
         snprintf(toast_text, sizeof(toast_text), "Pas d'options pour cet élément");
@@ -1669,7 +1756,9 @@ int main(void) {
         static const int rail_ico[7] = {ICO_M_HOME, ICO_M_GAMES, ICO_M_HB, ICO_M_SETTINGS, ICO_M_FAV, ICO_M_COLL, ICO_M_SEARCH};
         unsigned int ic = active ? T.acc_text : T.muted;
         int xk = !xmas_on() ? -1 : pg == PG_HOME ? 0 : pg == PG_COLL ? 1 : pg == PG_HB ? 2 : -1;
-        if (xk >= 0 && xmas_icon(xk, 29, cy, 20.0f, ic)) { /* theme en fichier : ses icones (Noel : sapin, cadeau, flocon) */
+        if (pg == PG_STATS) { /* petit histogramme */
+          draw_stats_icon(29, cy, ic);
+        } else if (xk >= 0 && xmas_icon(xk, 29, cy, 20.0f, ic)) { /* theme en fichier : ses icones (Noel : sapin, cadeau, flocon) */
         } else if (draw_ico_file(rail_ico[pg], 29, cy, 20.0f, ic)) {
         } else if (pg == PG_FAV) {
           draw_heart_ex(29, cy, 19, ic, 1);
@@ -1702,6 +1791,8 @@ int main(void) {
     /* ================= Contenu des pages ================= */
     if (page == PG_SETTINGS) {
       draw_settings(setting_row);
+    } else if (page == PG_STATS) {
+      draw_stats(pa);
     } else if (page == PG_GAMES && games_level == 0) {
       draw_chooser(selected, (int)SYSTEM_COUNT + 1, "Choisis un système", 0);
     } else if (page == PG_COLL && games_level == 0) {
@@ -1729,7 +1820,7 @@ int main(void) {
                           : page == PG_FAV ? "Favoris" : "Applications installées";
       const char *button = page == PG_HB ? "Lancer" : "Lancer le jeu";
       static const char *view_hint[VIEW_COUNT] = {
-          "AFFICHAGE : CARROUSEL", "AFFICHAGE : GRILLE", "AFFICHAGE : LISTE", "AFFICHAGE : CATALOGUE"};
+          "AFFICHAGE : CARROUSEL", "AFFICHAGE : GRILLE", "AFFICHAGE : LISTE", "AFFICHAGE : CATALOGUE", "AFFICHAGE : VITRINE"};
       if (n == 0) {
         if (page == PG_HB)
           draw_empty(title, "Aucun homebrew installé", "Les applications installées apparaîtront ici.");
@@ -1759,17 +1850,20 @@ int main(void) {
         draw_view_list(list, n, selected, button);
       } else if (opt_view == VIEW_CATALOG) {
         draw_view_catalog(list, n, selected, title, button, dt);
+      } else if (opt_view == VIEW_SHOWCASE) {
+        draw_view_showcase(list, n, selected);
       } else {
         draw_view_tile(list, n, selected, 0, title, button, view_hint[opt_view]);
       }
     }
 
-    if (in_games && n >= 8 && opt_sort != 1 && list && page != PG_SETTINGS) draw_letter_bar(list, n, selected);
+    if (in_games && n >= 8 && opt_sort != 1 && list && page != PG_SETTINGS && opt_view != VIEW_SHOWCASE) draw_letter_bar(list, n, selected);
     else g_lb_a = 0.0f;
     if (menu_open) draw_menu();
     if (sm_open) draw_sysmgr();
     if (em_open) draw_emu();
     if (alt_open) draw_alt();
+    if (pk_open) draw_sgdb_picker();
     if (ct_open) draw_coll_toggle();
     if (cm_open) draw_coll_menu();
     if (kb_open) draw_keyboard();
@@ -1821,7 +1915,7 @@ int main(void) {
       content = 0;
       goto footer_end;
     }
-    const char *x_label = !content || is_chooser ? "Ouvrir" : page == PG_SETTINGS ? "Changer" : "Lancer";
+    const char *x_label = !content || is_chooser ? "Ouvrir" : page == PG_SETTINGS ? "Changer" : page == PG_STATS ? (tr_open ? "Détails" : "Ouvrir") : "Lancer";
     if (!(content && page == PG_SETTINGS && set_group == SG_ABOUT)) { /* A propos : rien a valider */
       draw_btn(fx + 10, fcy, 'X', fcol);
       draw_text(ST_REG, fx + 26, fy, FS_BODY, fcol, x_label);
@@ -1829,7 +1923,7 @@ int main(void) {
     }
     if (content) {
       const char *c_label = (((page == PG_GAMES || page == PG_COLL) && games_level == 1) ||
-                             (page == PG_SETTINGS && set_group >= 0)) ? "Retour" : "Menu";
+                             (page == PG_SETTINGS && set_group >= 0) || (page == PG_STATS && tr_open)) ? "Retour" : "Menu";
       draw_btn(fx + 10, fcy, 'O', fcol);
       draw_text(ST_REG, fx + 26, fy, FS_BODY, fcol, c_label);
       hit_add(fx - 8, fcy - 16, 36 + text_w(ST_REG, FS_BODY, c_label), 32, H_BACK, 0);
@@ -1862,19 +1956,23 @@ int main(void) {
     }
   footer_end:
     upd_card_draw(dt, g_intro > 0.0f || qm_open || menu_open || picker_open || hid_open || conf_open || sm_open ||
-                          dl_open || wp_open || ct_open || cm_open || em_open || alt_open || info_open || kb_open || nv_open || tf_open || sv_open || svl_open || sto_open);
+                          dl_open || wp_open || ct_open || cm_open || em_open || alt_open || pk_open || info_open || kb_open || nv_open || tf_open || xf_open || rc_open || sv_open || svl_open || sto_open);
     if (qm_open || menu_open || picker_open || hid_open || conf_open || sm_open || dl_open || wp_open || ct_open ||
-        cm_open || em_open || alt_open) /* fenetre ouverte : le pied de page passe sous le voile, comme le reste */
+        cm_open || em_open || alt_open || pk_open) /* fenetre ouverte : le pied de page passe sous le voile, comme le reste */
       fill_rect(0, FOOTER_Y, SCREEN_W, 544 - FOOTER_Y, with_alpha(T.bg, 200));
 
     tool_poll();
+    lc_poll(); /* bulle de lancement creee */
     if (nv_open) nv_draw(); /* Nouveautes : par-dessus le pied de page */
     sto_poll();
     if (sto_open) sto_draw(); /* Stockage */
     if (svl_open) svl_draw(); /* liste des sauvegardes */
     if (tf_open) tf_draw(); /* Transfert Wi-Fi */
+    if (xf_open) xf_draw(); /* Transfert de jeux */
+    else if (xf_job) xf_poll(); /* transfert en arriere-plan */
     if (svp_open) svp_draw(); /* sauvegarde plus recente au lancement */
     if (aide_open) aide_draw(); /* aide bulle "Area Play Launcher" */
+    if (rc_open) rc_draw(dt); /* bilan de l'annee */
     upd_screen_draw(dt); /* mise a jour en cours : l'ecran de demarrage par-dessus tout */
 
     if (g_intro > 0.0f) { /* l'ecran de demarrage s'efface en fondu et laisse apparaitre le menu */

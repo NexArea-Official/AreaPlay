@@ -96,6 +96,7 @@ static void session_cancel(const char *id) {
 }
 static char sv_last_id[16]; /* jeu dont on revient (session.txt) : sa sauvegarde est copiee apres le chargement */
 /* Au demarrage : si une session etait en cours, on ajoute sa duree (plafonnee a 6 h). */
+static void st_add(long long start, long long d, const char *id); /* vf_stats.c : partie notee */
 static void session_end(void) {
   char buf[48];
   memset(buf, 0, sizeof(buf));
@@ -112,6 +113,7 @@ static void session_end(void) {
   if (start <= 0 || now <= start) return;
   long long d = now - start;
   if (d > 6 * 3600) d = 6 * 3600;
+  st_add(start, d, buf);
   Stat *st = stat_find(buf, 1);
   if (st) {
     st->total += (unsigned)d;

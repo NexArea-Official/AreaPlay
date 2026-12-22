@@ -116,7 +116,7 @@ static void fit_text(int style, int size, const char *s, int maxw, char *out,
   snprintf(out, outsz, "%s", s);
   if (text_w(style, size, out) <= maxw) return;
   int len = (int)strlen(out);
-  char tmp[96];
+  char tmp[200];
   while (len > 1) {
     --len;
     while (len > 0 && (out[len] & 0xC0) == 0x80) --len; /* debut d'un caractere UTF-8 */

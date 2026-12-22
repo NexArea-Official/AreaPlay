@@ -12,12 +12,28 @@
 
 #define SND_RATE 48000
 #define SND_GRAIN 512 /* echantillons par envoi (~10 ms) */
-#define SND_MAX_LEN (SND_RATE * 2) /* 2 s au plus par son */
+#define SND_MAX_LEN (SND_RATE * 6) /* 6 s au plus par son (finale du bilan : 5,2 s) */
 enum { SND_MOVE = 0, SND_OK, SND_BACK, SND_N };
 static const char *snd_names[SND_N] = {"deplacement", "valider", "retour"};
-static short *snd_pcm[2 * SND_N]; /* SND_N sons normaux, puis les memes en clochettes (theme Noel) */
-static int snd_len[2 * SND_N];
-static volatile int snd_req = -1; /* son demande par le thread principal (-1 = rien) */
+/* Sons des stats et du bilan de l'annee (1.3) : assets/sfx/<nom>.wav, charges a la premiere ouverture des stats. */
+enum { SFX_TICK = 0, SFX_WHOOSH, SFX_CHIME, SFX_CHIME_HI, SFX_INTRO, SFX_GOLD, SFX_SILVER, SFX_BRONZE, SFX_BELL,
+       SFX_BADGE_GOLD, SFX_BADGE_SILVER, SFX_BADGE_BRONZE, SFX_DRUMROLL, SFX_FANFARE, SFX_POP, SFX_FIREWORK, SFX_SHUTTER,
+       SFX_PODIUM, SFX_FINALE, SFX_N };
+static const char *sfx_names[SFX_N] = {"tick", "whoosh", "chime", "chime_hi", "intro", "gold", "silver", "bronze", "bell",
+    "badge_gold", "badge_silver", "badge_bronze", "drumroll", "fanfare", "pop", "firework", "shutter", "podium", "finale"};
+#define SND_ALL (2 * SND_N + SFX_N)
+static short *snd_pcm[SND_ALL]; /* SND_N sons normaux, les memes en clochettes (theme Noel), puis les sons des stats */
+static int snd_len[SND_ALL];
+/* demandes du thread principal : file circulaire (son | volume en % << 16) ; le thread audio les lit */
+#define SND_Q 32
+static volatile int snd_q[SND_Q];
+static volatile unsigned snd_qw, snd_qr;
+static void snd_push(int id, int pct) {
+  unsigned w = snd_qw;
+  if (w - snd_qr >= SND_Q) return; /* file pleine : son perdu */
+  snd_q[w % SND_Q] = id | (pct << 16);
+  snd_qw = w + 1;
+}
 static int snd_port = -1;
 static SceUID snd_thread = -1;
 static int snd_ready;
@@ -114,8 +130,8 @@ static int snd_load_wav(int id, const char *path) {
           p[i] = (short)s;
         }
         free(snd_pcm[id]);
+        snd_len[id] = out_n; /* longueur avant le pointeur : le son peut etre lu par un autre fil */
         snd_pcm[id] = p;
-        snd_len[id] = out_n;
         ok = 1;
       }
     }
@@ -136,24 +152,41 @@ static int snd_worker(SceSize args, void *argp) {
   /* deux tampons en alternance : le materiel lit encore le precedent pendant qu'on remplit le suivant
    * (un seul tampon reecrit pendant la lecture = petit gresillement sur la console, pas sur l'emulateur) */
   static short bufs[2][SND_GRAIN];
-  int cur = -1, pos = 0, bi = 0;
+  /* voie 0 : sons de navigation (un nouveau coupe le precedent) ; voies 1 a 5 : sons des stats, melanges */
+  enum { VOICES = 6 };
+  int cur[VOICES], pos[VOICES], gain[VOICES], bi = 0;
+  unsigned age[VOICES], clock = 0;
+  for (int k = 0; k < VOICES; ++k) cur[k] = -1, pos[k] = 0, gain[k] = 100, age[k] = 0;
   for (;;) {
-    int r = snd_req;
-    if (r >= 0) { /* nouveau son : il remplace celui en cours */
-      snd_req = -1;
-      cur = r;
-      pos = 0;
+    while (snd_qr != snd_qw) {
+      int r = snd_q[snd_qr % SND_Q];
+      snd_qr = snd_qr + 1;
+      int id = r & 0xFFFF, k = 0;
+      if (id >= 2 * SND_N) { /* voie libre, sinon la plus ancienne */
+        k = 1;
+        for (int j = 1; j < VOICES; ++j) {
+          if (cur[j] < 0) { k = j; break; }
+          if (age[j] < age[k]) k = j;
+        }
+      }
+      cur[k] = id;
+      pos[k] = 0;
+      gain[k] = r >> 16;
+      age[k] = ++clock;
     }
     static const float vols[4] = {0.0f, 0.3f, 0.6f, 1.0f};
     float v = vols[opt_sound & 3];
     short *buf = bufs[bi];
     bi ^= 1;
     for (int i = 0; i < SND_GRAIN; ++i) {
-      int s = 0;
-      if (cur >= 0 && pos < snd_len[cur]) s = (int)(snd_pcm[cur][pos++] * v);
-      buf[i] = (short)s;
+      float s = 0.0f;
+      for (int k = 0; k < VOICES; ++k)
+        if (cur[k] >= 0 && pos[k] < snd_len[cur[k]]) s += snd_pcm[cur[k]][pos[k]++] * (gain[k] * 0.01f);
+      s *= v;
+      buf[i] = (short)(s > 32767.0f ? 32767 : s < -32768.0f ? -32768 : (int)s);
     }
-    if (cur >= 0 && pos >= snd_len[cur]) cur = -1;
+    for (int k = 0; k < VOICES; ++k)
+      if (cur[k] >= 0 && pos[k] >= snd_len[cur[k]]) cur[k] = -1;
     sceAudioOutOutput(snd_port, buf); /* bloque ~10 ms : rythme du thread */
   }
   return 0;
@@ -210,5 +243,37 @@ static void snd_play(int id) {
   if (!snd_start()) return;
   if (ftc() && ftc()->bells && snd_pcm[SND_N + id]) id += SND_N; /* theme Noel : clochettes */
   if (!snd_pcm[id]) return;
-  snd_req = id;
+  snd_push(id, 100);
+}
+
+/* Sons des stats : charges une fois (environ 4 Mo en memoire), joues par-dessus les autres. */
+static int sfx_ready;
+/* Sons des stats lus sur un fil a part : l'ecran ne se fige pas pendant la lecture des 19 fichiers
+ * (un son demande avant d'etre lu est simplement muet). */
+static int sfx_thread(SceSize args, void *argp) {
+  (void)args;
+  (void)argp;
+  for (int i = 0; i < SFX_N; ++i) {
+    char path[96];
+    snprintf(path, sizeof(path), "app0:assets/sfx/%s.wav", sfx_names[i]);
+    snd_load_wav(2 * SND_N + i, path);
+  }
+  return sceKernelExitDeleteThread(0);
+}
+static void sfx_prepare(void) {
+  if (sfx_ready || !opt_sound || !snd_start()) return;
+  sfx_ready = 1;
+  SceUID th = sceKernelCreateThread("ap_sfx", sfx_thread, 0x10000100, 0x10000, 0, 0, NULL);
+  if (th < 0 || sceKernelStartThread(th, 0, NULL) < 0) {
+    for (int i = 0; i < SFX_N; ++i) {
+      char path[96];
+      snprintf(path, sizeof(path), "app0:assets/sfx/%s.wav", sfx_names[i]);
+      snd_load_wav(2 * SND_N + i, path);
+    }
+  }
+}
+static void sfx_play(int id, int pct) {
+  if (!opt_sound || id < 0 || id >= SFX_N) return;
+  sfx_prepare();
+  if (snd_pcm[2 * SND_N + id]) snd_push(2 * SND_N + id, pct);
 }
