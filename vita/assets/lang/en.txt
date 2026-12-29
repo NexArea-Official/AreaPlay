@@ -2116,3 +2116,5 @@ X Appliquer;C Onglet;O Retour
 X Apply;C Tab;O Back
 X Appliquer;C Onglet;. Gauche / Droite : choisir;O Retour
 X Apply;C Tab;. Left / Right: choose;O Back
+Ce fond va avec le thème %s
+This wallpaper comes with the %s theme

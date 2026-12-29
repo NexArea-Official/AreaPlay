@@ -81,6 +81,16 @@ static void wall_load_setting(void) {
     custom_set("wall", NULL);
     custom_save();
   }
+  w = custom_get("wall");
+  if (w && theme_wall_locked()) { /* fond change pendant Noel (possible jusqu'a la 1.3) : garde pour la fin du theme */
+    if (w[0] != 'x') {
+      char b[112];
+      snprintf(b, sizeof(b), "%s", w);
+      custom_set("fond_avant", b);
+    }
+    custom_set("wall", NULL);
+    custom_save();
+  }
   wall_path_of(custom_get("wall"), wall_path, sizeof(wall_path));
 }
 

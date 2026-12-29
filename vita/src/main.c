@@ -38,7 +38,7 @@
 #endif
 #define VF_EDITION "VITA EDITION" /* affiche seulement sur l'ecran de chargement */
 #ifndef VF_VERSION_NUM /* une version de test peut le changer (AP_TEST_VERSION dans CMake) */
-#define VF_VERSION_NUM "1.3" /* numero : garder en phase avec build.cmd et CMakeLists.txt */
+#define VF_VERSION_NUM "1.3.1" /* numero : garder en phase avec build.cmd et CMakeLists.txt */
 #endif
 #define VF_VERSION VF_APP_NAME " " VF_VERSION_NUM
 
@@ -1227,7 +1227,10 @@ int main(void) {
                       setting_row == SR_SGDB || setting_row == SR_SGDB_KEY;
       if (left && !is_action) change_setting(setting_row, -1);
       if (right || cross) {
-        if (setting_row == SR_WALL) {
+        if (setting_row == SR_WALL && theme_wall_locked()) {
+          snprintf(toast_text, sizeof(toast_text), L("Ce fond va avec le thème %s"), theme_name(opt_theme));
+          toast_time = 3.0f;
+        } else if (setting_row == SR_WALL) {
           wp_open_list();
         } else if (setting_row == SR_DOWNLOAD) {
           dl_start(NULL);

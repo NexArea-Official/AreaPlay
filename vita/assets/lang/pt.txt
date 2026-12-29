@@ -2117,3 +2117,5 @@ X Appliquer;C Onglet;O Retour
 X Aplicar;C Aba;O Voltar
 X Appliquer;C Onglet;. Gauche / Droite : choisir;O Retour
 X Aplicar;C Aba;. Esquerda / Direita: escolher;O Voltar
+Ce fond va avec le thème %s
+Este papel de parede faz parte do tema %s

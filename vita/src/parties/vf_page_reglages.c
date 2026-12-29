@@ -213,7 +213,8 @@ static void draw_settings(int row) {
       vl = rx - 46 - 14 - text_w(ST_REG, FS_BODY, txt);
     } else if (i == SR_WALL) {
       char wn[48];
-      wall_display_name(wall_path, wn, sizeof(wn));
+      if (theme_wall_locked()) snprintf(wn, sizeof(wn), "%s", theme_name(opt_theme));
+      else wall_display_name(wall_path, wn, sizeof(wn));
       draw_tri(rx - 10, y + 17, 10, 14, 1, fade(T.text_soft, pa));
       draw_text_right(ST_SEMI, (int)(rx - 10 - 14), (int)y + 23, FS_BODY,
                       fade(wall_path[0] ? T.text : T.muted, pa), wn);

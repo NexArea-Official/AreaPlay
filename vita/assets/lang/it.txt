@@ -2117,3 +2117,5 @@ X Appliquer;C Onglet;O Retour
 X Applica;C Scheda;O Indietro
 X Appliquer;C Onglet;. Gauche / Droite : choisir;O Retour
 X Applica;C Scheda;. Sinistra / Destra: scegli;O Indietro
+Ce fond va avec le thème %s
+Questo sfondo fa parte del tema %s

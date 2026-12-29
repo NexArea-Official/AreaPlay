@@ -2117,3 +2117,5 @@ X Appliquer;C Onglet;O Retour
 X Aplicar;C Pestaña;O Volver
 X Appliquer;C Onglet;. Gauche / Droite : choisir;O Retour
 X Aplicar;C Pestaña;. Izquierda / Derecha: elegir;O Volver
+Ce fond va avec le thème %s
+Este fondo va con el tema %s

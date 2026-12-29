@@ -519,6 +519,12 @@ static void theme_init(void) {
 
 /* Debut d'une periode : propose le theme une fois par an. Fin : l'ancien theme revient. */
 static int conf_kind, conf_arg, conf_open;
+/* Theme et fond d'ecran indissociables (fond_lie=1) : le fond ne se choisit pas tant que ce theme est mis. */
+static int theme_wall_locked(void) {
+  const FileTheme *t = ftc();
+  return t && t->link_wall && t->wall[0];
+}
+
 static void xmas_check(void) {
   int key = 0;
   const FileTheme *t = ftc();
@@ -538,20 +544,31 @@ static void xmas_check(void) {
     toast_time = 4.0f;
     t = NULL;
   }
+  /* deux periodes en cours (Noel et Nouvel An) : seul le theme de la derniere commencee est propose */
+  int last = -1, last_start = 0, last_key = 0;
   for (int i = 0; i < ft_n; ++i) {
-    if (!ft[i].propose || &ft[i] == t || !theme_in_period(&ft[i], &key)) continue;
-    char ck[40], v[16];
+    if (!ft[i].propose || !theme_in_period(&ft[i], &key)) continue;
+    int start = key * 10000 + (ft[i].easter ? 400 : ft[i].p0);
+    if (last >= 0 && start <= last_start) continue;
+    last = i;
+    last_start = start;
+    last_key = key;
+  }
+  if (last < 0 || &ft[last] == t) return;
+  char ck[40], v[16];
+  snprintf(ck, sizeof(ck), "propose_%s", ft[last].id);
+  const char *done = custom_get(ck);
+  if (done && atoi(done) == last_key) return;
+  for (int i = 0; i < ft_n; ++i) { /* les autres periodes en cours ne seront plus proposees apres celle-ci */
+    if (!ft[i].propose || !theme_in_period(&ft[i], &key)) continue;
     snprintf(ck, sizeof(ck), "propose_%s", ft[i].id);
-    const char *done = custom_get(ck);
-    if (done && atoi(done) == key) continue;
     snprintf(v, sizeof(v), "%d", key);
     custom_set(ck, v);
-    custom_save();
-    conf_kind = 4;
-    conf_arg = i;
-    conf_open = 1;
-    return;
   }
+  custom_save();
+  conf_kind = 4;
+  conf_arg = last;
+  conf_open = 1;
 }
 /* Proposition acceptee : l'ancien theme est garde (sauf s'il etait lui-meme un theme de fete). */
 static void theme_accept(int i) {

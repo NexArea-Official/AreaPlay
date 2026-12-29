@@ -2117,3 +2117,5 @@ X Appliquer;C Onglet;O Retour
 X Übernehmen;C Tab;O Zurück
 X Appliquer;C Onglet;. Gauche / Droite : choisir;O Retour
 X Übernehmen;C Tab;. Links / Rechts: wählen;O Zurück
+Ce fond va avec le thème %s
+Dieser Hintergrund gehört zum Design %s

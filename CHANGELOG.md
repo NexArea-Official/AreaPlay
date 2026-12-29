@@ -2,6 +2,14 @@
 
 All notable changes to Area Play. **1.0** is the first public release. Area Play was developed privately under the name *VitaFlow* (versions 1.x to 6.0); that history is summarised below.
 
+## 1.3.1
+
+### Added
+- **New Year theme**, offered from 31 December to 3 January (and again every year): city fireworks wallpaper, champagne and party poppers, gold accent.
+
+### Improved
+- **Holiday themes keep their own wallpaper** (Christmas, New Year): choosing the theme sets it, leaving the theme puts your wallpaper back. They stay available all year in *Settings ▸ Theme*.
+
 ## 1.3
 
 ### Added

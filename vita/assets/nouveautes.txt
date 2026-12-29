@@ -5,6 +5,12 @@
 # Les lignes qui commencent par # sont ignorées. Ce fichier est livré avec l'appli (et avec chaque mise à jour) ;
 # publication/preparer_maj.py y reprend les lignes de la nouvelle version pour latest.txt.
 
+= 1.3.1
+fr: Thème Nouvel An, proposé du 31 décembre au 3 janvier
+fr: Thèmes de fête : le fond d'écran va avec le thème
+en: New Year theme, offered from December 31st to January 3rd
+en: Holiday themes: the wallpaper comes with the theme
+
 = 1.3
 fr: Vue Vitrine avec les images de SteamGridDB
 fr: Systèmes en carrousel, cadre des tuiles au choix
